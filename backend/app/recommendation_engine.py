@@ -7,7 +7,6 @@ API layer — routers only ever call `recommend_for_user`.
 """
 from collections import Counter
 from typing import List, Dict, Any
-from sqlalchemy.orm import Session
 
 from . import models
 
@@ -23,34 +22,32 @@ def _genre_text(anime: models.Anime) -> str:
     return " ".join(g.name.lower().replace(" ", "_") for g in anime.genres) + " " + (anime.description or "")
 
 
-def _user_genre_weights(db: Session, user_id: int) -> Counter:
+def _user_genre_weights(db, user_id: int) -> Counter:
     """Build a preference weight per genre from ratings, favorites, completed anime,
     watchlist, and explicit onboarding preferences — the signals listed in the doc."""
     weights = Counter()
 
-    ratings = db.query(models.Rating).filter(models.Rating.user_id == user_id).all()
+    ratings = db.list(models.Rating, filters={"user_id": user_id})
     for r in ratings:
         for g in r.anime.genres:
             weights[g.name] += (r.rating - 2.5)  # center around neutral
 
-    favorites = db.query(models.Favorite).filter(models.Favorite.user_id == user_id).all()
+    favorites = db.list(models.Favorite, filters={"user_id": user_id})
     for f in favorites:
         for g in f.anime.genres:
             weights[g.name] += 2.0
 
-    completed = (
-        db.query(models.UserAnime)
-        .filter(models.UserAnime.user_id == user_id, models.UserAnime.status == models.LibraryStatus.completed)
-        .all()
+    completed = db.list(
+        models.UserAnime,
+        filters={"user_id": user_id, "status": models.LibraryStatus.completed},
     )
     for c in completed:
         for g in c.anime.genres:
             weights[g.name] += 0.5
 
-    prefs = (
-        db.query(models.UserPreference)
-        .filter(models.UserPreference.user_id == user_id, models.UserPreference.preference_type == "genre")
-        .all()
+    prefs = db.list(
+        models.UserPreference,
+        filters={"user_id": user_id, "preference_type": "genre"},
     )
     for p in prefs:
         weights[p.preference_value] += p.weight
@@ -58,11 +55,14 @@ def _user_genre_weights(db: Session, user_id: int) -> Counter:
     return weights
 
 
-def recommend_for_user(db: Session, user: models.User, limit: int = 10) -> List[Dict[str, Any]]:
+def recommend_for_user(db, user: models.User, limit: int = 10) -> List[Dict[str, Any]]:
     seen_ids = {
-        ua.anime_id for ua in db.query(models.UserAnime).filter(models.UserAnime.user_id == user.id).all()
+        ua.anime_id for ua in db.list(models.UserAnime, filters={"user_id": user.id})
     }
-    candidates = db.query(models.Anime).filter(~models.Anime.id.in_(seen_ids) if seen_ids else True).all()
+    candidates = [
+        anime for anime in db.list(models.Anime)
+        if anime.id not in seen_ids
+    ]
 
     if not candidates:
         return []

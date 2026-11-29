@@ -1,10 +1,7 @@
 import enum
+from dataclasses import dataclass, field
 from datetime import datetime
-from sqlalchemy import (
-    Column, Integer, String, Text, ForeignKey, DateTime, Float, Enum, UniqueConstraint
-)
-from sqlalchemy.orm import relationship
-from .database import Base
+from typing import Optional
 
 
 class LibraryStatus(str, enum.Enum):
@@ -34,188 +31,170 @@ class Role(str, enum.Enum):
     admin = "admin"
 
 
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True)
-    username = Column(String(50), unique=True, nullable=False, index=True)
-    email = Column(String(120), unique=True, nullable=False, index=True)
-    password_hash = Column(String(255), nullable=False)
-    role = Column(Enum(Role), default=Role.user, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    library = relationship("UserAnime", back_populates="user", cascade="all, delete-orphan")
-    ratings = relationship("Rating", back_populates="user", cascade="all, delete-orphan")
-    favorites = relationship("Favorite", back_populates="user", cascade="all, delete-orphan")
-    watchlist = relationship("Watchlist", back_populates="user", cascade="all, delete-orphan")
-    preferences = relationship("UserPreference", back_populates="user", cascade="all, delete-orphan")
-    episode_notes = relationship("EpisodeNote", back_populates="user", cascade="all, delete-orphan")
-    reflections = relationship("AnimeReflection", back_populates="user", cascade="all, delete-orphan")
-    conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan")
+@dataclass
+class User:
+    id: Optional[int] = None
+    username: str = ""
+    email: str = ""
+    password_hash: str = ""
+    role: Role = Role.user
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
 
 
-class Anime(Base):
-    __tablename__ = "anime"
-    id = Column(Integer, primary_key=True)
-    title = Column(String(255), nullable=False, index=True)
-    description = Column(Text)
-    episodes = Column(Integer)
-    status = Column(String(50))  # airing, finished, upcoming
-    release_year = Column(Integer)
-    studio = Column(String(120))
-    cover_image = Column(String(500))
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    genres = relationship("Genre", secondary="anime_genres", back_populates="anime")
+@dataclass
+class Genre:
+    id: Optional[int] = None
+    name: str = ""
 
 
-class Genre(Base):
-    __tablename__ = "genres"
-    id = Column(Integer, primary_key=True)
-    name = Column(String(80), unique=True, nullable=False)
-
-    anime = relationship("Anime", secondary="anime_genres", back_populates="genres")
-
-
-class AnimeGenre(Base):
-    __tablename__ = "anime_genres"
-    anime_id = Column(Integer, ForeignKey("anime.id"), primary_key=True)
-    genre_id = Column(Integer, ForeignKey("genres.id"), primary_key=True)
-
-
-class UserAnime(Base):
-    __tablename__ = "user_anime"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    status = Column(Enum(LibraryStatus), default=LibraryStatus.plan_to_watch, nullable=False)
-    progress = Column(Integer, default=0)
-    started_at = Column(DateTime, nullable=True)
-    completed_at = Column(DateTime, nullable=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    __table_args__ = (UniqueConstraint("user_id", "anime_id", name="uq_user_anime"),)
-
-    user = relationship("User", back_populates="library")
-    anime = relationship("Anime")
+@dataclass
+class Anime:
+    id: Optional[int] = None
+    title: str = ""
+    description: Optional[str] = None
+    episodes: Optional[int] = None
+    status: Optional[str] = None
+    release_year: Optional[int] = None
+    studio: Optional[str] = None
+    cover_image: Optional[str] = None
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    genres: list[Genre] = field(default_factory=list, metadata={"persist": False})
 
 
-class Rating(Base):
-    __tablename__ = "ratings"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    rating = Column(Integer, nullable=False)  # 1-5
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    __table_args__ = (UniqueConstraint("user_id", "anime_id", name="uq_user_anime_rating"),)
-
-    user = relationship("User", back_populates="ratings")
-    anime = relationship("Anime")
+@dataclass
+class AnimeGenre:
+    anime_id: int = 0
+    genre_id: int = 0
 
 
-class Favorite(Base):
-    __tablename__ = "favorites"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    __table_args__ = (UniqueConstraint("user_id", "anime_id", name="uq_user_anime_favorite"),)
-
-    user = relationship("User", back_populates="favorites")
-    anime = relationship("Anime")
-
-
-class Watchlist(Base):
-    __tablename__ = "watchlists"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    __table_args__ = (UniqueConstraint("user_id", "anime_id", name="uq_user_anime_watchlist"),)
-
-    user = relationship("User", back_populates="watchlist")
-    anime = relationship("Anime")
+@dataclass
+class UserAnime:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    status: LibraryStatus = LibraryStatus.plan_to_watch
+    progress: int = 0
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
 
-class UserPreference(Base):
-    __tablename__ = "user_preferences"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    preference_type = Column(String(50), nullable=False)  # genre, mood, length, story
-    preference_value = Column(String(120), nullable=False)
-    weight = Column(Float, default=1.0)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    user = relationship("User", back_populates="preferences")
+@dataclass
+class Rating:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    rating: int = 0
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
 
-class EpisodeNote(Base):
-    __tablename__ = "episode_notes"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    episode_number = Column(Integer, nullable=False)
-    note_type = Column(Enum(NoteType), default=NoteType.general)
-    content = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    user = relationship("User", back_populates="episode_notes")
-    anime = relationship("Anime")
+@dataclass
+class Favorite:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
 
-class AnimeReflection(Base):
-    __tablename__ = "anime_reflections"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    synopsis = Column(Text)
-    lessons_learned = Column(Text)
-    personal_thoughts = Column(Text)
-    favorite_character = Column(String(120))
-    favorite_moment = Column(Text)
-    visibility = Column(Enum(Visibility), default=Visibility.private)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    __table_args__ = (UniqueConstraint("user_id", "anime_id", name="uq_user_anime_reflection"),)
-
-    user = relationship("User", back_populates="reflections")
-    anime = relationship("Anime")
+@dataclass
+class Watchlist:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
 
-class Recommendation(Base):
-    __tablename__ = "recommendations"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    anime_id = Column(Integer, ForeignKey("anime.id"), nullable=False)
-    reason = Column(Text)
-    source = Column(String(50))  # rule_based, content_based, collaborative, hybrid
-    score = Column(Float)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    anime = relationship("Anime")
+@dataclass
+class UserPreference:
+    id: Optional[int] = None
+    user_id: int = 0
+    preference_type: str = ""
+    preference_value: str = ""
+    weight: float = 1.0
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
 
 
-class Conversation(Base):
-    __tablename__ = "conversations"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    title = Column(String(255), default="New conversation")
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+@dataclass
+class EpisodeNote:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    episode_number: int = 0
+    note_type: NoteType = NoteType.general
+    content: str = ""
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
-    user = relationship("User", back_populates="conversations")
-    messages = relationship("ConversationMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+@dataclass
+class AnimeReflection:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    synopsis: Optional[str] = None
+    lessons_learned: Optional[str] = None
+    personal_thoughts: Optional[str] = None
+    favorite_character: Optional[str] = None
+    favorite_moment: Optional[str] = None
+    visibility: Visibility = Visibility.private
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
 
-class ConversationMessage(Base):
-    __tablename__ = "conversation_messages"
-    id = Column(Integer, primary_key=True)
-    conversation_id = Column(Integer, ForeignKey("conversations.id"), nullable=False)
-    role = Column(String(20), nullable=False)  # user, elsie
-    content = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+@dataclass
+class Recommendation:
+    id: Optional[int] = None
+    user_id: int = 0
+    anime_id: int = 0
+    reason: Optional[str] = None
+    source: Optional[str] = None
+    score: Optional[float] = None
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    anime: Optional[Anime] = field(default=None, metadata={"persist": False})
 
-    conversation = relationship("Conversation", back_populates="messages")
+
+@dataclass
+class Conversation:
+    id: Optional[int] = None
+    user_id: int = 0
+    title: str = "New conversation"
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    updated_at: datetime = field(default_factory=datetime.utcnow)
+    messages: list["ConversationMessage"] = field(default_factory=list, metadata={"persist": False})
+
+
+@dataclass
+class ConversationMessage:
+    id: Optional[int] = None
+    conversation_id: int = 0
+    role: str = ""
+    content: str = ""
+    created_at: datetime = field(default_factory=datetime.utcnow)
+
+
+COLLECTIONS = {
+    User: "users",
+    Anime: "anime",
+    Genre: "genres",
+    AnimeGenre: "anime_genres",
+    UserAnime: "user_anime",
+    Rating: "ratings",
+    Favorite: "favorites",
+    Watchlist: "watchlists",
+    UserPreference: "user_preferences",
+    EpisodeNote: "episode_notes",
+    AnimeReflection: "anime_reflections",
+    Recommendation: "recommendations",
+    Conversation: "conversations",
+    ConversationMessage: "conversation_messages",
+}

@@ -1,9 +1,8 @@
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
-from ..database import get_db
+from ..database import FirestoreStore, get_db
 
 router = APIRouter(prefix="/anime", tags=["anime"])
 
@@ -16,23 +15,27 @@ def list_anime(
     status: Optional[str] = None,
     limit: int = Query(50, le=200),
     offset: int = 0,
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
 ):
-    query = db.query(models.Anime)
+    anime_items = db.list(models.Anime)
     if q:
-        query = query.filter(models.Anime.title.ilike(f"%{q}%"))
+        anime_items = [anime for anime in anime_items if q.casefold() in anime.title.casefold()]
     if year:
-        query = query.filter(models.Anime.release_year == year)
+        anime_items = [anime for anime in anime_items if anime.release_year == year]
     if status:
-        query = query.filter(models.Anime.status == status)
+        anime_items = [anime for anime in anime_items if anime.status == status]
     if genre:
-        query = query.join(models.Anime.genres).filter(models.Genre.name.ilike(genre))
-    return query.order_by(models.Anime.title).offset(offset).limit(limit).all()
+        anime_items = [
+            anime for anime in anime_items
+            if any(item.name.casefold() == genre.casefold() for item in anime.genres)
+        ]
+    anime_items.sort(key=lambda anime: anime.title.casefold())
+    return anime_items[offset:offset + limit]
 
 
 @router.get("/{anime_id}", response_model=schemas.AnimeOut)
-def get_anime(anime_id: int, db: Session = Depends(get_db)):
-    anime = db.query(models.Anime).filter(models.Anime.id == anime_id).first()
+def get_anime(anime_id: int, db: FirestoreStore = Depends(get_db)):
+    anime = db.get_by_id(models.Anime, anime_id)
     if not anime:
         raise HTTPException(404, "I couldn't find an anime matching that title.")
     return anime
@@ -41,7 +44,7 @@ def get_anime(anime_id: int, db: Session = Depends(get_db)):
 @router.post("", response_model=schemas.AnimeOut)
 def create_anime(
     payload: schemas.AnimeCreate,
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     admin: models.User = Depends(auth.require_admin),
 ):
     anime = models.Anime(
@@ -53,14 +56,14 @@ def create_anime(
         studio=payload.studio,
         cover_image=payload.cover_image,
     )
+    db.save(anime)
     for name in payload.genre_names:
-        genre = db.query(models.Genre).filter(models.Genre.name.ilike(name)).first()
+        genre = next(
+            (item for item in db.list(models.Genre) if item.name.casefold() == name.casefold()),
+            None,
+        )
         if not genre:
             genre = models.Genre(name=name)
-            db.add(genre)
-            db.flush()
-        anime.genres.append(genre)
-    db.add(anime)
-    db.commit()
-    db.refresh(anime)
-    return anime
+            db.save(genre)
+        db.save(models.AnimeGenre(anime_id=anime.id, genre_id=genre.id))
+    return db.get_by_id(models.Anime, anime.id)

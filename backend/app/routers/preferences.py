@@ -1,9 +1,8 @@
 from typing import List
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
-from ..database import get_db
+from ..database import FirestoreStore, get_db
 
 router = APIRouter(prefix="/preferences", tags=["preferences"])
 
@@ -11,7 +10,7 @@ router = APIRouter(prefix="/preferences", tags=["preferences"])
 @router.post("")
 def set_preferences(
     payload: List[schemas.PreferenceIn],
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
     """Bulk-set onboarding preferences (genres, mood, length, story style) — solves the cold-start problem."""
@@ -22,11 +21,10 @@ def set_preferences(
             preference_value=p.preference_value,
             weight=p.weight or 1.0,
         )
-        db.add(entry)
-    db.commit()
+        db.save(entry)
     return {"ok": True, "count": len(payload)}
 
 
 @router.get("")
-def get_preferences(db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
-    return db.query(models.UserPreference).filter(models.UserPreference.user_id == user.id).all()
+def get_preferences(db: FirestoreStore = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
+    return db.list(models.UserPreference, filters={"user_id": user.id})

@@ -18,7 +18,6 @@ so plainly rather than fabricating an answer (see "Error Handling" in the doc).
 import os
 import re
 from typing import Tuple
-from sqlalchemy.orm import Session
 
 from . import models
 
@@ -42,12 +41,12 @@ def _detect_intent(message: str) -> str:
     return "external_general"
 
 
-def _extract_anime_title(message: str, db: Session) -> models.Anime | None:
-    titles = db.query(models.Anime.id, models.Anime.title).all()
+def _extract_anime_title(message: str, db) -> models.Anime | None:
+    titles = db.list(models.Anime)
     m = message.lower()
-    for anime_id, title in titles:
-        if title.lower() in m:
-            return db.query(models.Anime).get(anime_id)
+    for anime in titles:
+        if anime.title.lower() in m:
+            return anime
     return None
 
 
@@ -89,7 +88,7 @@ def fetch_external_knowledge(topic: str) -> Tuple[str, str]:
         return "I couldn't access external information right now, but I can still use your AniSense records.", "FACT"
 
 
-def handle_message(db: Session, user: models.User, message: str) -> Tuple[str, str]:
+def handle_message(db, user: models.User, message: str) -> Tuple[str, str]:
     """Returns (reply_text, source_type)."""
     intent = _detect_intent(message)
     anime = _extract_anime_title(message, db)
@@ -107,11 +106,10 @@ def handle_message(db: Session, user: models.User, message: str) -> Tuple[str, s
     if intent == "notes":
         if not anime:
             return ("Which anime's notes would you like to see? Try 'show me my notes on <title>'.", "ELSIE_SYNTHESIS")
-        notes = (
-            db.query(models.EpisodeNote)
-            .filter(models.EpisodeNote.user_id == user.id, models.EpisodeNote.anime_id == anime.id)
-            .order_by(models.EpisodeNote.episode_number)
-            .all()
+        notes = db.list(
+            models.EpisodeNote,
+            filters={"user_id": user.id, "anime_id": anime.id},
+            order_by="episode_number",
         )
         if not notes:
             return (f"You haven't written any episode notes for {anime.title} yet.", "USER_RECORD")
@@ -121,10 +119,9 @@ def handle_message(db: Session, user: models.User, message: str) -> Tuple[str, s
     if intent == "progress":
         if not anime:
             return ("Which anime? Try 'where did I stop watching <title>'.", "ELSIE_SYNTHESIS")
-        ua = (
-            db.query(models.UserAnime)
-            .filter(models.UserAnime.user_id == user.id, models.UserAnime.anime_id == anime.id)
-            .first()
+        ua = db.first(
+            models.UserAnime,
+            {"user_id": user.id, "anime_id": anime.id},
         )
         if not ua:
             return (f"{anime.title} isn't in your library yet.", "USER_RECORD")
@@ -134,10 +131,9 @@ def handle_message(db: Session, user: models.User, message: str) -> Tuple[str, s
     if intent == "reflection":
         if not anime:
             return ("Which anime's reflection would you like? Try 'what did I learn from <title>'.", "ELSIE_SYNTHESIS")
-        r = (
-            db.query(models.AnimeReflection)
-            .filter(models.AnimeReflection.user_id == user.id, models.AnimeReflection.anime_id == anime.id)
-            .first()
+        r = db.first(
+            models.AnimeReflection,
+            {"user_id": user.id, "anime_id": anime.id},
         )
         if not r:
             return (f"You haven't written a reflection for {anime.title} yet.", "USER_RECORD")
