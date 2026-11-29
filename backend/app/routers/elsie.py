@@ -1,8 +1,8 @@
+from datetime import datetime
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
-from ..database import get_db
+from ..database import FirestoreStore, get_db
 from ..elsie import handle_message
 
 router = APIRouter(prefix="/elsie", tags=["elsie"])
@@ -11,29 +11,39 @@ router = APIRouter(prefix="/elsie", tags=["elsie"])
 @router.post("/chat", response_model=schemas.ElsieChatOut)
 def chat(
     payload: schemas.ElsieChatIn,
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
     if payload.conversation_id:
-        conv = (
-            db.query(models.Conversation)
-            .filter(models.Conversation.id == payload.conversation_id, models.Conversation.user_id == user.id)
-            .first()
-        )
+        conv = db.get_by_id(models.Conversation, payload.conversation_id)
+        if conv and conv.user_id != user.id:
+            conv = None
     else:
         conv = None
 
     if not conv:
         conv = models.Conversation(user_id=user.id, title=payload.message[:60])
-        db.add(conv)
-        db.flush()
-
-    db.add(models.ConversationMessage(conversation_id=conv.id, role="user", content=payload.message))
+        db.save(conv)
 
     reply, source_type = handle_message(db, user, payload.message)
 
-    db.add(models.ConversationMessage(conversation_id=conv.id, role="elsie", content=reply))
-    db.commit()
+    now = datetime.utcnow()
+    conv.updated_at = now
+    db.save(conv)
+    db.save_many([
+        models.ConversationMessage(
+            conversation_id=conv.id,
+            role="user",
+            content=payload.message,
+            created_at=now,
+        ),
+        models.ConversationMessage(
+            conversation_id=conv.id,
+            role="elsie",
+            content=reply,
+            created_at=now,
+        ),
+    ])
 
     return {"conversation_id": conv.id, "reply": reply, "source_type": source_type}
 
@@ -41,15 +51,11 @@ def chat(
 @router.get("/conversations/{conversation_id}")
 def get_conversation(
     conversation_id: int,
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
-    conv = (
-        db.query(models.Conversation)
-        .filter(models.Conversation.id == conversation_id, models.Conversation.user_id == user.id)
-        .first()
-    )
-    if not conv:
+    conv = db.get_by_id(models.Conversation, conversation_id)
+    if not conv or conv.user_id != user.id:
         return {"error": "Conversation not found"}
     return {
         "id": conv.id,

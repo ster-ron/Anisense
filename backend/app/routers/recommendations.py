@@ -1,9 +1,8 @@
 from typing import List
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
-from ..database import get_db
+from ..database import FirestoreStore, get_db
 from ..recommendation_engine import recommend_for_user
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
@@ -12,7 +11,7 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 @router.get("", response_model=List[schemas.RecommendationOut])
 def get_recommendations(
     limit: int = 10,
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
     results = recommend_for_user(db, user, limit=limit)
@@ -25,17 +24,15 @@ def get_recommendations(
             source=r["source"],
             score=r["score"],
         )
-        db.add(rec)
+        db.save(rec)
+        rec.anime = r["anime"]
         out.append(rec)
-    db.commit()
-    for rec in out:
-        db.refresh(rec)
     return out
 
 
 @router.post("/refresh", response_model=List[schemas.RecommendationOut])
 def refresh_recommendations(
-    db: Session = Depends(get_db),
+    db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
     return get_recommendations(limit=10, db=db, user=user)

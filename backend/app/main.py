@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .database import Base, engine
 from .routers import (
     auth, anime, library, ratings, favorites, watchlist, progress,
     episode_notes, reflections, journal, recommendations, elsie,
@@ -21,14 +20,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def on_startup():
-    # For a real project, use Alembic migrations instead of create_all.
-    Base.metadata.create_all(bind=engine)
-
-
 @app.get("/health")
 def health():
     return {"status": "ok"}

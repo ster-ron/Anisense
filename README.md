@@ -2,7 +2,7 @@
 
 A personalized anime discovery, tracking, journaling, and AI-companion platform, built from the AniSense design doc.
 
-**Stack:** FastAPI + SQLAlchemy + PostgreSQL (backend), React + Vite + Tailwind (frontend), JWT auth, Docker Compose.
+**Stack:** FastAPI + Firebase Cloud Firestore (backend), React + Vite + Tailwind (frontend), JWT auth, Docker Compose.
 
 ## What's implemented
 
@@ -23,25 +23,44 @@ Collaborative filtering / embeddings-based recommendations, full spoiler-level p
 
 ## Running it
 
-**Prerequisites:** Docker + Docker Compose.
+**Prerequisites:** A Firebase project with Cloud Firestore enabled. The configured project is `anisense-83110`.
 
-```bash
-cd anisense
-docker compose up --build
+The backend uses the Firebase Admin SDK with Google Application Default Credentials. For local development, set `GOOGLE_APPLICATION_CREDENTIALS` to a service-account JSON file stored outside this repository. Do not commit or paste the key. Alternatively, configure Google Application Default Credentials using the Google Cloud CLI.
+
+PowerShell example:
+```powershell
+$env:FIREBASE_PROJECT_ID = "anisense-83110"
+$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\secure\firebase-service-account.json"
 ```
 
-This starts:
-- PostgreSQL on `localhost:5432`
-- FastAPI backend on `localhost:8000` (docs at `localhost:8000/docs`)
-- React frontend on `localhost:5173`
+Migrate the existing local SQLite database before running the new backend:
 
-On first run, seed the catalog with demo anime so there's something to browse:
-
-```bash
-docker compose exec backend python seed.py
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python migrate_sqlite_to_firestore.py
 ```
 
-Then open `http://localhost:5173`, register an account, and go through onboarding.
+The migration preserves existing numeric IDs and refuses to overwrite a Firestore document whose contents differ. It can be rerun safely when the imported documents are unchanged.
+
+Start the backend and frontend in separate terminals:
+
+```powershell
+cd backend
+uvicorn app.main:app --reload
+```
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The API docs are at `http://localhost:8000/docs`; open `http://localhost:5173` for the frontend.
+
+To run with Docker Compose, set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_FILE` in the shell before `docker compose up --build`. The service-account file remains mounted read-only and must not be added to the repository.
 
 ### Enabling Elsie's external knowledge
 
@@ -53,28 +72,6 @@ backend:
     ANTHROPIC_API_KEY: sk-ant-...
 ```
 
-### Running without Docker
-
-Backend:
-```bash
-cd backend
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-# point DATABASE_URL at a local Postgres instance, e.g.:
-export DATABASE_URL=postgresql://user:pass@localhost:5432/anisense
-export SECRET_KEY=dev-secret
-uvicorn app.main:app --reload
-python seed.py
-```
-
-Frontend:
-```bash
-cd frontend
-npm install
-echo "VITE_API_URL=http://localhost:8000" > .env
-npm run dev
-```
-
 ## Project structure
 
 ```
@@ -82,13 +79,14 @@ anisense/
   backend/
     app/
       main.py               FastAPI app + router registration
-      models.py              SQLAlchemy models (all entities from the data model)
+      models.py              Firestore document models
       schemas.py              Pydantic request/response schemas
       auth.py                  JWT + password hashing
       elsie.py                  Elsie's intent routing & source-tagged responses
       recommendation_engine.py   Swappable recommendation logic
       routers/                    One router per resource
-    seed.py                 Demo data
+    seed.py                 Firestore demo data
+    migrate_sqlite_to_firestore.py
     Dockerfile
   frontend/
     src/
@@ -102,6 +100,6 @@ anisense/
 
 ## Notes on decisions worth knowing about
 
-- **Migrations:** the backend calls `Base.metadata.create_all()` on startup for simplicity. Alembic is in `requirements.txt` for when you want real migrations.
+- **Data storage:** user and catalog records are stored in Firestore collections. The one-time SQLite importer is `backend/migrate_sqlite_to_firestore.py`.
 - **CORS** is wide open (`*`) for local dev — tighten it before deploying anywhere public.
 - **Recommendation engine** falls back gracefully: no signal yet → broad/onboarding-based picks; scikit-learn unavailable → pure rule-based genre weighting instead of TF-IDF similarity.

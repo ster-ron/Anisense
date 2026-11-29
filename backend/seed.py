@@ -1,9 +1,7 @@
-"""Seed the database with a handful of demo anime so the app is usable immediately."""
-from app.database import SessionLocal, Base, engine
+"""Seed Cloud Firestore with a handful of demo anime."""
 from app import models
+from app.database import FirestoreStore
 
-Base.metadata.create_all(bind=engine)
-db = SessionLocal()
 
 DEMO_ANIME = [
     dict(title="Naruto", description="A young ninja seeks recognition and dreams of becoming Hokage.",
@@ -32,29 +30,38 @@ DEMO_ANIME = [
          genres=["Mystery", "Drama", "Fantasy"]),
 ]
 
-genre_cache = {}
 
-def get_genre(name):
-    if name not in genre_cache:
-        g = db.query(models.Genre).filter(models.Genre.name == name).first()
-        if not g:
-            g = models.Genre(name=name)
-            db.add(g)
-            db.flush()
-        genre_cache[name] = g
-    return genre_cache[name]
+def main():
+    db = FirestoreStore()
+    existing_titles = {anime.title.casefold() for anime in db.list(models.Anime)}
+    genres_by_name = {
+        genre.name.casefold(): genre for genre in db.list(models.Genre)
+    }
 
-for entry in DEMO_ANIME:
-    if db.query(models.Anime).filter(models.Anime.title == entry["title"]).first():
-        continue
-    anime = models.Anime(
-        title=entry["title"], description=entry["description"], episodes=entry["episodes"],
-        status=entry["status"], release_year=entry["release_year"], studio=entry["studio"],
-    )
-    for gname in entry["genres"]:
-        anime.genres.append(get_genre(gname))
-    db.add(anime)
+    seeded = 0
+    for data in DEMO_ANIME:
+        if data["title"].casefold() in existing_titles:
+            continue
+        anime = models.Anime(
+            title=data["title"],
+            description=data["description"],
+            episodes=data["episodes"],
+            status=data["status"],
+            release_year=data["release_year"],
+            studio=data["studio"],
+        )
+        db.save(anime)
+        for name in data["genres"]:
+            genre = genres_by_name.get(name.casefold())
+            if genre is None:
+                genre = db.save(models.Genre(name=name))
+                genres_by_name[name.casefold()] = genre
+            db.save(models.AnimeGenre(anime_id=anime.id, genre_id=genre.id))
+        existing_titles.add(anime.title.casefold())
+        seeded += 1
 
-db.commit()
-print(f"Seeded {len(DEMO_ANIME)} demo anime.")
-db.close()
+    print(f"Seeded {seeded} demo anime into Cloud Firestore.")
+
+
+if __name__ == "__main__":
+    main()
