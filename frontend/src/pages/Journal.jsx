@@ -12,8 +12,11 @@ export default function Journal() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="font-display text-3xl mb-1">Journal</h1>
-      <p className="text-muted mb-6">Your completed anime, and what they left you with.</p>
+      <header className="mb-7">
+        <p className="eyebrow mb-2">The things that stayed</p>
+        <h1 className="page-heading">Journal</h1>
+        <p className="mt-2 text-sm text-muted">Completed anime and what they left you with.</p>
+      </header>
 
       {loading ? (
         <p className="text-muted text-sm">Loading…</p>
@@ -25,7 +28,7 @@ export default function Journal() {
             <Link
               to={`/anime/${e.anime_id}`}
               key={e.anime_id}
-              className="block border border-line rounded-sm p-4 hover:border-jade"
+              className="surface block rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 hover:border-jade/50"
             >
               <div className="flex items-baseline justify-between">
                 <p className="font-medium">{e.anime_title}</p>

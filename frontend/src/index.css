@@ -2,15 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-paper text-ink font-body;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen antialiased;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #D98E3C;
+    outline-offset: 3px;
+  }
 }
 
-h1, h2, h3, .font-display {
+body {
+  @apply bg-paper text-ink font-body;
+  background-image:
+    radial-gradient(circle at 92% 4%, rgba(217, 142, 60, 0.08), transparent 22rem),
+    linear-gradient(rgba(20, 23, 28, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 23, 28, 0.018) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
+h1,
+h2,
+h3,
+.font-display {
   font-family: 'Shippori Mincho', serif;
 }
 
 ::selection {
   background-color: #D98E3C;
   color: #14171C;
+}
+
+@layer components {
+  .surface {
+    @apply border border-line/90 bg-paper/95;
+  }
+
+  .input-field {
+    @apply w-full border border-line bg-white/45 px-3.5 py-3 text-sm text-ink rounded-xl;
+    @apply placeholder:text-muted/70 transition duration-200;
+    @apply focus:border-jade focus:bg-white/70 focus:outline-none focus:ring-4 focus:ring-jade/10;
+  }
+
+  .primary-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-jade px-4 py-3 text-sm font-medium text-paper;
+    @apply shadow-[0_8px_24px_rgba(47,111,78,0.16)] transition duration-200;
+    @apply hover:-translate-y-0.5 hover:bg-[#285f43] hover:shadow-[0_12px_28px_rgba(47,111,78,0.22)];
+  }
+
+  .icon-button {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted;
+    @apply transition hover:border-jade/40 hover:bg-jade/10 hover:text-jade;
+  }
+
+  .page-heading {
+    @apply font-display text-3xl leading-tight md:text-4xl;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-lantern;
+  }
 }

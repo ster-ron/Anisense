@@ -23,9 +23,10 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-ink flex items-center justify-center p-6">
-      <div className="bg-paper max-w-lg w-full p-8 rounded-sm">
-        <h1 className="font-display text-2xl mb-2">A few things you like</h1>
+    <div className="min-h-screen bg-ink flex items-center justify-center p-5">
+      <div className="surface max-w-lg w-full rounded-[28px] p-7 sm:p-9">
+        <p className="eyebrow mb-3">Set your compass</p>
+        <h1 className="font-display text-3xl mb-2">A few things you like</h1>
         <p className="text-sm text-muted mb-6">
           This solves the cold-start problem — Elsie uses it for your first recommendations before you've rated anything.
         </p>

@@ -20,8 +20,10 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ink">
-      <div className="bg-paper w-full max-w-sm p-8 rounded-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink p-5">
+      <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-jade/20 blur-3xl"/>
+      <div className="relative w-full max-w-md rounded-[28px] border border-white/10 bg-paper p-7 shadow-[0_30px_80px_rgba(0,0,0,0.28)] sm:p-9">
+        <p className="eyebrow mb-3">New story</p>
         <h1 className="font-display text-3xl mb-1">Join AniSense</h1>
         <p className="text-sm text-muted mb-6">Track, reflect on, and rediscover what you watch.</p>
         {error && <p className="text-rose text-sm mb-4">{error}</p>}

@@ -1,56 +1,88 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
-  { to: "/", label: "Dashboard", end: true },
-  { to: "/discover", label: "Discover" },
-  { to: "/library", label: "Library" },
-  { to: "/journal", label: "Journal" },
-  { to: "/elsie", label: "Elsie" },
+  { to: "/", label: "Dashboard", end: true, icon: "grid" },
+  { to: "/discover", label: "Discover", icon: "compass" },
+  { to: "/library", label: "Library", icon: "book" },
+  { to: "/journal", label: "Journal", icon: "journal" },
+  { to: "/elsie", label: "Elsie", icon: "spark" },
 ];
+
+function Icon({ name }) {
+  const paths = {
+    grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
+    compass: <><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></>,
+    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 6.5v13A2.5 2.5 0 0 0 6.5 22H20v-5"/></>,
+    journal: <><path d="M5 3h14v18H5z"/><path d="M9 3v18M12 8h4M12 12h4"/></>,
+    spark: <><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></>,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">{paths[name]}</svg>;
+}
 
 export default function Layout() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      <aside className="md:w-56 border-b md:border-b-0 md:border-r border-line px-5 py-6 flex md:flex-col justify-between">
-        <div>
-          <div className="mb-8">
-            <h1 className="font-display text-2xl text-ink">AniSense</h1>
-            <p className="text-xs text-muted mt-0.5">your anime, remembered</p>
-          </div>
-          <nav className="flex md:flex-col gap-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-sm text-sm transition-colors ${
-                    isActive
-                      ? "bg-jade text-paper"
-                      : "text-ink/70 hover:bg-line/60"
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+    <div className="min-h-screen md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="z-20 border-b border-line/90 bg-paper/90 px-4 py-3 backdrop-blur-xl md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:px-5 md:py-6">
+        <div className="flex items-center justify-between md:block">
+          <Link to="/" className="group block">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-paper shadow-sm">
+                <span className="font-display text-lg">A</span>
+              </div>
+              <div>
+                <h1 className="font-display text-xl leading-none text-ink">AniSense</h1>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">Your stories, remembered</p>
+              </div>
+            </div>
+          </Link>
+          <button onClick={logout} className="icon-button md:hidden" aria-label="Sign out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M10 17l5-5-5-5M15 12H3M14 3h7v18h-7"/></svg>
+          </button>
         </div>
-        <div className="hidden md:block">
-          <p className="text-sm text-muted mb-2">{user?.username}</p>
-          <button
-            onClick={logout}
-            className="text-xs text-rose hover:underline"
-          >
+
+        <nav className="mt-3 flex items-center justify-between gap-1 md:mt-10 md:flex-col md:items-stretch" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `group flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl px-2 py-2.5 text-xs font-medium transition md:flex-none md:justify-start md:px-3.5 md:py-3 md:text-sm ${
+                  isActive
+                    ? "bg-ink text-paper shadow-[0_8px_20px_rgba(20,23,28,0.12)]"
+                    : "text-muted hover:bg-white/60 hover:text-ink"
+                }`
+              }
+            >
+              <Icon name={item.icon} />
+              <span className="hidden md:inline">{item.label}</span>
+              <span className="sr-only md:hidden">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto hidden border-t border-line/80 pt-5 md:block">
+          <div className="mb-4 flex items-center gap-3 px-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-lantern/20 font-display text-sm text-ink">
+              {user?.username?.slice(0, 1).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{user?.username}</p>
+              <p className="text-[11px] text-muted">Anime journal</p>
+            </div>
+          </div>
+          <button onClick={logout} className="px-2 text-xs text-muted transition hover:text-rose">
             Sign out
           </button>
         </div>
       </aside>
-      <main className="flex-1 px-6 py-8 md:px-10 md:py-10 max-w-5xl">
-        <Outlet />
+      <main className="min-w-0 px-4 py-7 sm:px-6 md:px-10 md:py-10 xl:px-14">
+        <div className="mx-auto max-w-[1180px]">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
