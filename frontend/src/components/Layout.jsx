@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isDemoMode } from "../api/demoMode";
 
 const navItems = [
   { to: "/", label: "Dashboard", end: true, icon: "grid" },
@@ -22,6 +23,7 @@ function Icon({ name }) {
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const demoMode = isDemoMode();
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[248px_minmax(0,1fr)]">
@@ -81,6 +83,12 @@ export default function Layout() {
       </aside>
       <main className="min-w-0 px-4 py-7 sm:px-6 md:px-10 md:py-10 xl:px-14">
         <div className="mx-auto max-w-[1180px]">
+          {demoMode && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lantern/30 bg-lantern/10 px-4 py-3 text-xs text-ink">
+              <span><strong>Demo mode</strong> · Sample data only; changes are not saved.</span>
+              <button onClick={logout} className="font-semibold text-jade underline underline-offset-2">Exit demo</button>
+            </div>
+          )}
           <Outlet />
         </div>
       </main>

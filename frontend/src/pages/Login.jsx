@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, startDemo } = useAuth();
   const nav = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -58,6 +58,21 @@ export default function Login() {
             Sign in
           </button>
         </form>
+        {import.meta.env.DEV && (
+          <div className="mt-5 border-t border-line pt-5">
+            <button
+              type="button"
+              onClick={() => {
+                startDemo();
+                nav("/");
+              }}
+              className="w-full rounded-xl border border-jade/30 bg-jade/5 px-4 py-3 text-sm font-medium text-jade transition hover:bg-jade/10"
+            >
+              Explore with demo data
+            </button>
+            <p className="mt-2 text-center text-xs text-muted">No account or database connection needed.</p>
+          </div>
+        )}
         <p className="text-sm text-muted mt-5">
           New here? <Link to="/register" className="text-jade underline">Create an account</Link>
         </p>
