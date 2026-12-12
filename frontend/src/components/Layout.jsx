@@ -26,12 +26,12 @@ export default function Layout() {
   const demoMode = isDemoMode();
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="z-20 border-b border-line/90 bg-paper/90 px-4 py-3 backdrop-blur-xl md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:px-5 md:py-6">
+    <div className="app-shell min-h-screen md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="app-sidebar z-20 border-b border-white/10 px-4 py-3 backdrop-blur-xl md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:px-5 md:py-6">
         <div className="flex items-center justify-between md:block">
           <Link to="/" className="group block">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-paper shadow-sm">
+              <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-[#b95b43]/50 text-[#e8dfd0]">
                 <span className="font-display text-lg">A</span>
               </div>
               <div>

@@ -22,59 +22,68 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div>
-      <header className="mb-9 flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow mb-2">Today’s notes</p>
-          <h1 className="page-heading">Welcome back, {user?.username}</h1>
-          <p className="mt-2 text-sm text-muted">Here’s where your watch journey stands.</p>
+    <div className="cinematic-page">
+      <section className="bastion-hero relative isolate mb-10 overflow-hidden border border-white/10">
+        <div className="hero-glow" />
+        <div className="relative z-10 grid min-h-[440px] items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1fr)_230px] lg:px-14">
+          <div className="max-w-[760px] text-center lg:text-left">
+            <p className="hero-kicker">PERSONAL WATCH DISPATCH · VOL. 3</p>
+            <h1 className="hero-title">
+              <span>YOUR NEXT</span>
+              <strong>CHAPTER</strong>
+            </h1>
+            <p className="hero-copy">
+              Welcome back, {user?.username}. Every episode leaves a trace.
+              Continue the stories that shaped your journey.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
+              <Link to="/library" className="hero-primary">CONTINUE WATCHING</Link>
+              <Link to="/discover" className="hero-secondary">DISCOVER STORIES</Link>
+            </div>
+          </div>
+
+          <aside className="hero-status mx-auto w-full max-w-[230px] lg:mx-0">
+            <div className="status-row"><span>STATUS</span><b>{watching.length ? "ACTIVE" : "READY"}</b></div>
+            <div className="status-row"><span>IN PROGRESS</span><b>{watching.length}</b></div>
+            <div className="status-row"><span>PICKS FOUND</span><b>{recs.length}</b></div>
+            <div className="status-row"><span>NEXT SORTIE</span><b>NOW</b></div>
+          </aside>
         </div>
-        <Link to="/discover" className="primary-button hidden sm:inline-flex">
-          Discover anime
-          <span aria-hidden="true">→</span>
-        </Link>
-      </header>
+      </section>
 
       <section className="mb-10">
-        <div className="mb-4 flex items-end justify-between">
+        <div className="mb-5 flex items-end justify-between">
           <div>
-            <p className="eyebrow mb-1">In progress</p>
-            <h2 className="font-display text-2xl">Continue watching</h2>
+            <p className="hero-kicker !text-[#bd4f43]">IN PROGRESS</p>
+            <h2 className="section-title">Continue watching</h2>
           </div>
-          <Link to="/library" className="text-xs font-medium text-jade hover:underline">View library</Link>
+          <Link to="/library" className="section-link">VIEW LIBRARY</Link>
         </div>
         {loading ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[1, 2].map((n) => <div key={n} className="h-36 animate-pulse rounded-2xl border border-line bg-white/30"/>)}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[1, 2].map((n) => <div key={n} className="h-40 animate-pulse border border-white/10 bg-white/5"/>)}
           </div>
         ) : watching.length === 0 ? (
-          <div className="surface rounded-2xl px-6 py-8">
-            <p className="font-display text-xl">A fresh episode awaits</p>
-            <p className="mt-1 text-sm text-muted">Nothing is in progress yet. <Link to="/discover" className="font-medium text-jade underline underline-offset-4">Find something to start</Link>.</p>
+          <div className="empty-story">
+            <p className="font-display text-2xl">A fresh episode awaits</p>
+            <p className="mt-2 text-sm text-white/55">Nothing is in progress yet.</p>
+            <Link to="/discover" className="section-link mt-5 inline-block">FIND SOMETHING TO START</Link>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {watching.map((w) => (
-              <Link
-                to={`/anime/${w.anime.id}`}
-                key={w.id}
-                className="group relative overflow-hidden rounded-2xl border border-line bg-ink p-5 text-paper shadow-[0_10px_30px_rgba(20,23,28,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(20,23,28,0.14)]"
-              >
-                <div className="absolute -right-10 -top-14 h-36 w-36 rounded-full bg-jade/20 blur-2xl"/>
-                <p className="relative max-w-[85%] font-display text-xl">{w.anime.title}</p>
-                <div className="relative mt-7 flex items-center justify-between text-xs text-paper/65">
-                  <span>Episode {w.progress}{w.anime.episodes ? ` of ${w.anime.episodes}` : ""}</span>
-                  <span className="rounded-full bg-white/10 px-2 py-1 text-paper/80">Continue</span>
+              <Link to={`/anime/${w.anime.id}`} key={w.id} className="story-card group">
+                <div>
+                  <p className="story-index">EP. {w.progress}{w.anime.episodes ? ` / ${w.anime.episodes}` : ""}</p>
+                  <p className="story-title">{w.anime.title}</p>
                 </div>
-                <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-lantern"
-                    style={{
-                      width: w.anime.episodes
-                        ? `${Math.min(100, (w.progress / w.anime.episodes) * 100)}%`
-                        : "10%",
-                    }}
-                  />
+                <div>
+                  <div className="mb-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-white/45">
+                    <span>Progress</span><span>Continue</span>
+                  </div>
+                  <div className="h-1 bg-white/10">
+                    <div className="h-full bg-[#b95b43]" style={{ width: w.anime.episodes ? `${Math.min(100, (w.progress / w.anime.episodes) * 100)}%` : "10%" }} />
+                  </div>
                 </div>
               </Link>
             ))}
@@ -83,22 +92,24 @@ export default function Dashboard() {
       </section>
 
       <section>
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="font-display text-xl">Picked for you</h2>
-          <Link to="/discover" className="text-xs text-jade underline">See all</Link>
+        <div className="mb-5 flex items-end justify-between">
+          <div>
+            <p className="hero-kicker !text-[#bd4f43]">RECOMMENDATION SIGNAL</p>
+            <h2 className="section-title">Picked for you</h2>
+          </div>
+          <Link to="/discover" className="section-link">SEE ALL</Link>
         </div>
         {loading ? (
-          <p className="text-muted text-sm">Loading…</p>
+          <div className="grid gap-3 sm:grid-cols-2">{[1, 2].map(n => <div key={n} className="h-24 animate-pulse border border-white/10 bg-white/5"/>)}</div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {recs.map((r) => (
-              <Link
-                to={`/anime/${r.anime.id}`}
-                key={r.id}
-                className="border border-line rounded-sm p-4 hover:border-lantern transition-colors"
-              >
-                <p className="font-medium">{r.anime.title}</p>
-                <p className="text-xs text-muted mt-1">{r.reason}</p>
+              <Link to={`/anime/${r.anime.id}`} key={r.id} className="recommendation-card">
+                <span className="text-[#b95b43]">↗</span>
+                <div>
+                  <p className="font-display text-lg">{r.anime.title}</p>
+                  <p className="mt-1 text-xs text-white/45">{r.reason}</p>
+                </div>
               </Link>
             ))}
           </div>
