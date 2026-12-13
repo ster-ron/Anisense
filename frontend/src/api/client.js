@@ -1,7 +1,6 @@
 import axios from "axios";
 import demoAdapter from "./demoAdapter";
 import { isDemoMode } from "./demoMode";
-import { auth } from "../firebase";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -15,6 +14,7 @@ client.interceptors.request.use(async (config) => {
     config.adapter = demoAdapter;
     return config;
   }
+  const { auth } = await import("../firebase");
   const currentUser = auth.currentUser;
   if (currentUser) {
     const token = await currentUser.getIdToken();

@@ -1,15 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import client from "../api/client";
 import { DEMO_MODE_KEY, DEMO_USER, isDemoMode, isForcedDemoMode } from "../api/demoMode";
-import { auth } from "../firebase";
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-} from "firebase/auth";
 
 const AuthContext = createContext(null);
+
+async function getFirebaseAuth() {
+  const [{ auth }, firebaseAuth] = await Promise.all([
+    import("../firebase"),
+    import("firebase/auth"),
+  ]);
+  return { auth, firebaseAuth };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => isDemoMode() ? DEMO_USER : null);
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
+    const { auth, firebaseAuth } = await getFirebaseAuth();
     const currentUser = auth.currentUser;
     if (!currentUser) {
       setLoading(false);
@@ -32,7 +34,7 @@ export function AuthProvider({ children }) {
       const { data } = await client.get("/auth/me");
       setUser(data);
     } catch {
-      await signOut(auth);
+      await firebaseAuth.signOut(auth);
       setUser(null);
     } finally {
       setLoading(false);
@@ -42,18 +44,24 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (isDemoMode()) {
       loadUser();
-      return;
+      return undefined;
     }
-    return onAuthStateChanged(auth, loadUser);
+    let unsubscribe = () => {};
+    getFirebaseAuth().then(({ auth, firebaseAuth }) => {
+      unsubscribe = firebaseAuth.onAuthStateChanged(auth, loadUser);
+    });
+    return () => unsubscribe();
   }, []);
 
   const login = async (email, password) => {
-    await signInWithEmailAndPassword(auth, email, password);
+    const { auth, firebaseAuth } = await getFirebaseAuth();
+    await firebaseAuth.signInWithEmailAndPassword(auth, email, password);
     await loadUser();
   };
 
   const register = async (username, email, password) => {
-    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const { auth, firebaseAuth } = await getFirebaseAuth();
+    const credential = await firebaseAuth.createUserWithEmailAndPassword(auth, email, password);
     const token = await credential.user.getIdToken();
     await client.post(
       "/auth/firebase-profile",
@@ -64,7 +72,10 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    await signOut(auth);
+    if (!isDemoMode()) {
+      const { auth, firebaseAuth } = await getFirebaseAuth();
+      await firebaseAuth.signOut(auth);
+    }
     localStorage.removeItem("anisense_token");
     localStorage.removeItem(DEMO_MODE_KEY);
     if (isForcedDemoMode()) {
