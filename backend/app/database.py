@@ -25,8 +25,15 @@ def _client():
         if os.getenv("FIRESTORE_EMULATOR_HOST"):
             app = firebase_admin.initialize_app(options={"projectId": project_id})
         else:
+            service_account_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+            if service_account_json:
+                import json
+
+                credential = credentials.Certificate(json.loads(service_account_json))
+            else:
+                credential = credentials.ApplicationDefault()
             app = firebase_admin.initialize_app(
-                credentials.ApplicationDefault(),
+                credential,
                 options={"projectId": project_id},
             )
     return firestore.client(app=app)
@@ -35,6 +42,9 @@ def _client():
 class FirestoreStore:
     def __init__(self, client=None):
         self.client = client or _client()
+        self._id_cache = {}
+        self._anime_genres_cache = None
+        self._genre_cache = None
 
     def _collection(self, model: Type[Any]) -> str:
         return models.COLLECTIONS[model]
@@ -101,10 +111,16 @@ class FirestoreStore:
         ).delete()
 
     def get_by_id(self, model: Type[T], entity_id: int) -> Optional[T]:
+        cache_key = (model, entity_id)
+        if cache_key in self._id_cache:
+            return self._id_cache[cache_key]
         snapshot = self.client.collection(self._collection(model)).document(str(entity_id)).get()
         if not snapshot.exists:
+            self._id_cache[cache_key] = None
             return None
-        return self._hydrate(model, snapshot.to_dict() or {})
+        entity = self._hydrate(model, snapshot.to_dict() or {})
+        self._id_cache[cache_key] = entity
+        return entity
 
     def list(
         self,
@@ -116,6 +132,18 @@ class FirestoreStore:
         offset: int = 0,
     ) -> list[T]:
         from google.cloud.firestore_v1.base_query import FieldFilter
+
+        if model is models.Anime:
+            if self._genre_cache is None:
+                self._genre_cache = {
+                    genre.id: genre
+                    for genre in self.list(models.Genre)
+                }
+            if self._anime_genres_cache is None:
+                grouped = {}
+                for link in self.list(models.AnimeGenre):
+                    grouped.setdefault(link.anime_id, []).append(link)
+                self._anime_genres_cache = grouped
 
         query = self.client.collection(self._collection(model))
         filters = filters or {}
@@ -180,11 +208,20 @@ class FirestoreStore:
                 values[item.name] = datetime.fromisoformat(values[item.name])
         entity = model(**values)
         if model is models.Anime:
-            links = self.list(models.AnimeGenre, filters={"anime_id": entity.id})
+            if self._anime_genres_cache is not None:
+                links = self._anime_genres_cache.get(entity.id, [])
+            else:
+                links = self.list(models.AnimeGenre, filters={"anime_id": entity.id})
             entity.genres = [
                 genre
                 for link in links
-                if (genre := self.get_by_id(models.Genre, link.genre_id)) is not None
+                if (
+                    genre := (
+                        self._genre_cache.get(link.genre_id)
+                        if self._genre_cache is not None
+                        else self.get_by_id(models.Genre, link.genre_id)
+                    )
+                ) is not None
             ]
         elif model in (
             models.UserAnime,

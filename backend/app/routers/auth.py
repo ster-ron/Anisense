@@ -1,9 +1,49 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
+from firebase_admin import auth as firebase_auth
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post("/firebase-profile", response_model=schemas.UserOut)
+def create_firebase_profile(
+    payload: schemas.FirebaseProfileCreate,
+    authorization: str = Header(...),
+    db: FirestoreStore = Depends(get_db),
+):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Invalid Firebase credentials")
+
+    try:
+        decoded = firebase_auth.verify_id_token(authorization.split(" ", 1)[1])
+    except Exception:
+        raise HTTPException(401, "Invalid Firebase credentials")
+
+    firebase_uid = decoded.get("uid")
+    email = decoded.get("email")
+    if not firebase_uid or not email:
+        raise HTTPException(401, "Firebase account is missing required information")
+
+    existing = db.first(models.User, {"firebase_uid": firebase_uid})
+    if existing:
+        return existing
+
+    existing_email = db.first(models.User, {"email": email})
+    if existing_email:
+        existing_email.firebase_uid = firebase_uid
+        return db.save(existing_email)
+
+    if db.first(models.User, {"username": payload.username}):
+        raise HTTPException(400, "Username already taken")
+
+    user = models.User(
+        username=payload.username,
+        email=email,
+        firebase_uid=firebase_uid,
+    )
+    return db.save(user)
 
 
 @router.post("/register", response_model=schemas.UserOut)

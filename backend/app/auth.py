@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from firebase_admin import auth as firebase_auth
 
 from . import models
 from .database import FirestoreStore, get_db
@@ -43,17 +44,21 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id: str = payload.get("sub")
-        if user_id is None:
+        decoded = firebase_auth.verify_id_token(token)
+        firebase_uid = decoded.get("uid")
+        email = decoded.get("email")
+        if not firebase_uid:
             raise credentials_exception
-    except JWTError:
+    except Exception:
         raise credentials_exception
 
-    try:
-        user = db.get_by_id(models.User, int(user_id))
-    except (TypeError, ValueError):
-        raise credentials_exception
+    users = db.list(models.User)
+    user = next((item for item in users if item.firebase_uid == firebase_uid), None)
+    if user is None and email:
+        user = next((item for item in users if item.email.lower() == email.lower()), None)
+        if user is not None:
+            user.firebase_uid = firebase_uid
+            db.save(user)
     if user is None:
         raise credentials_exception
     return user

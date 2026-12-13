@@ -43,16 +43,19 @@ export default function ElsieChat() {
   };
 
   return (
-    <div className="max-w-2xl flex flex-col h-[calc(100vh-6rem)]">
-      <h1 className="font-display text-3xl mb-1">Elsie</h1>
-      <p className="text-muted mb-4 text-sm">Your anime companion — every answer is labeled by where it came from.</p>
+    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-3xl flex-col">
+      <header className="mb-5">
+        <p className="eyebrow mb-2">Your anime companion</p>
+        <h1 className="page-heading">Elsie</h1>
+        <p className="mt-2 text-sm text-muted">Ask about your history, notes, or next watch.</p>
+      </header>
 
-      <div className="flex-1 overflow-y-auto border border-line rounded-sm p-4 space-y-4 mb-3">
+      <div className="surface mb-3 flex-1 space-y-5 overflow-y-auto rounded-2xl p-4 sm:p-6">
         {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "text-right" : ""}>
+          <div key={i} className={m.role === "user" ? "flex flex-col items-end" : "flex flex-col items-start"}>
             <div
-              className={`inline-block max-w-[85%] text-left px-4 py-2 rounded-sm whitespace-pre-line ${
-                m.role === "user" ? "bg-jade text-paper" : "bg-line/40"
+              className={`max-w-[88%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
+                m.role === "user" ? "rounded-br-md bg-jade text-paper" : "rounded-bl-md bg-ink/[0.07]"
               }`}
             >
               <p className="text-sm">{m.content}</p>
