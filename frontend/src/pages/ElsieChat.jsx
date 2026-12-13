@@ -43,14 +43,14 @@ export default function ElsieChat() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-3xl flex-col">
+    <div className="cinematic-page mx-auto flex h-[calc(100vh-8rem)] max-w-3xl flex-col">
       <header className="mb-5">
-        <p className="eyebrow mb-2">Your anime companion</p>
-        <h1 className="page-heading">Elsie</h1>
-        <p className="mt-2 text-sm text-muted">Ask about your history, notes, or next watch.</p>
+        <p className="hero-kicker mb-2">YOUR ANIME COMPANION</p>
+        <h1 className="page-heading text-[#eee6d7]">Elsie</h1>
+        <p className="mt-2 text-sm text-white/40">Ask about your history, notes, or next watch.</p>
       </header>
 
-      <div className="surface mb-3 flex-1 space-y-5 overflow-y-auto rounded-2xl p-4 sm:p-6">
+      <div className="elsie-panel mb-3 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex flex-col items-end" : "flex flex-col items-start"}>
             <div

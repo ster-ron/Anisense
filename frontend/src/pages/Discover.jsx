@@ -22,21 +22,23 @@ export default function Discover() {
   };
 
   return (
-    <div>
-      <header className="mb-7">
-        <p className="eyebrow mb-2">The catalog</p>
-        <h1 className="page-heading">Discover</h1>
-        <p className="mt-2 text-sm text-muted">Search for a title or let curiosity lead.</p>
+    <div className="cinematic-page">
+      <header className="catalog-header mb-7">
+        <div>
+          <p className="hero-kicker mb-2">THE CATALOG</p>
+          <h1 className="page-heading text-[#eee6d7]">Discover</h1>
+        </div>
+        <p className="mt-3 max-w-md text-sm text-white/40 sm:mt-0">Search for a title or let curiosity lead.</p>
       </header>
 
-      <form onSubmit={submit} className="surface mb-7 flex gap-2 rounded-2xl p-2 shadow-[0_10px_35px_rgba(20,23,28,0.04)]">
+      <form onSubmit={submit} className="catalog-search mb-7 flex gap-2 p-2">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by title…"
-          className="input-field min-w-0 flex-1 border-0 bg-transparent shadow-none focus:ring-0"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-[#eee6d7] outline-none placeholder:text-white/30"
         />
-        <button className="primary-button px-5">Search</button>
+        <button className="hero-primary min-w-0 px-5">Search</button>
       </form>
 
       {loading ? (
@@ -49,11 +51,11 @@ export default function Discover() {
             <Link
               to={`/anime/${a.id}`}
               key={a.id}
-              className="group surface relative min-h-44 overflow-hidden rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-jade/50 hover:shadow-[0_16px_35px_rgba(20,23,28,0.08)]"
+              className="catalog-card group relative min-h-44 overflow-hidden p-5"
             >
-              <div className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-paper text-muted transition group-hover:border-jade group-hover:bg-jade group-hover:text-paper">↗</div>
-              <p className="max-w-[80%] font-display text-xl leading-snug">{a.title}</p>
-              <p className="mt-2 text-xs text-muted">
+              <div className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-white/10 text-[#b95b43] transition group-hover:border-[#b95b43] group-hover:bg-[#b95b43] group-hover:text-white">↗</div>
+              <p className="max-w-[80%] font-display text-xl leading-snug text-[#eee6d7]">{a.title}</p>
+              <p className="mt-2 text-xs uppercase tracking-[0.12em] text-white/35">
                 {a.release_year} · {a.episodes ? `${a.episodes} eps` : "—"}
               </p>
               <div className="flex flex-wrap gap-1 mt-2">

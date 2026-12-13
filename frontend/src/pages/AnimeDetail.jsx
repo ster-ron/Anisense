@@ -66,25 +66,30 @@ export default function AnimeDetail() {
   if (!anime) return <p className="text-muted">Loading…</p>;
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="font-display text-3xl mb-1">{anime.title}</h1>
-      <p className="text-sm text-muted mb-4">
-        {anime.release_year} · {anime.studio} · {anime.episodes ? `${anime.episodes} episodes` : "episode count unknown"}
-      </p>
-      <div className="flex flex-wrap gap-1 mb-4">
+    <div className="anime-detail cinematic-page max-w-4xl">
+      <header className="detail-hero mb-8">
+        <div>
+          <p className="hero-kicker mb-3">ANIME FILE · {anime.release_year}</p>
+          <h1 className="detail-title">{anime.title}</h1>
+          <p className="mt-3 text-sm uppercase tracking-[0.12em] text-white/40">
+            {anime.studio} · {anime.episodes ? `${anime.episodes} episodes` : "episode count unknown"}
+          </p>
+        </div>
+      </header>
+      <div className="mb-5 flex flex-wrap gap-2">
         {anime.genres.map((g) => (
-          <span key={g.id} className="text-xs bg-line/60 px-2 py-0.5 rounded-full">{g.name}</span>
+          <span key={g.id} className="detail-tag">{g.name}</span>
         ))}
       </div>
-      <p className="text-sm leading-relaxed mb-6">{anime.description}</p>
+      <p className="mb-8 max-w-2xl text-base leading-7 text-white/58">{anime.description}</p>
 
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="detail-actions mb-8 flex flex-wrap gap-2">
         {STATUSES.map((s) => (
           <button
             key={s}
             onClick={() => setStatus(s)}
-            className={`px-3 py-1.5 rounded-full text-xs border capitalize ${
-              libraryEntry?.status === s ? "bg-jade text-paper border-jade" : "border-line"
+            className={`detail-status capitalize ${
+              libraryEntry?.status === s ? "detail-status-active" : ""
             }`}
           >
             {s.replace(/_/g, " ")}
@@ -93,18 +98,18 @@ export default function AnimeDetail() {
       </div>
 
       {libraryEntry && libraryEntry.status === "watching" && (
-        <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => updateProgress(-1)} className="border border-line px-2 rounded-sm">−</button>
-          <span className="text-sm">Episode {libraryEntry.progress}{anime.episodes ? ` / ${anime.episodes}` : ""}</span>
-          <button onClick={() => updateProgress(1)} className="border border-line px-2 rounded-sm">+</button>
+        <div className="progress-control mb-8">
+          <button onClick={() => updateProgress(-1)}>−</button>
+          <span>Episode {libraryEntry.progress}{anime.episodes ? ` / ${anime.episodes}` : ""}</span>
+          <button onClick={() => updateProgress(1)}>+</button>
         </div>
       )}
 
-      <div className="mb-8">
-        <p className="text-sm text-muted mb-1">Your rating</p>
+      <div className="detail-panel mb-8">
+        <p className="detail-label">Your rating</p>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((v) => (
-            <button key={v} onClick={() => rate(v)} className={`text-xl ${v <= rating ? "text-lantern" : "text-line"}`}>★</button>
+            <button key={v} onClick={() => rate(v)} className={`rating-star ${v <= rating ? "rating-star-active" : ""}`}>★</button>
           ))}
         </div>
       </div>
