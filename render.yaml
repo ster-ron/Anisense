@@ -17,8 +17,9 @@ services:
       - key: ALLOWED_ORIGINS
         sync: false
 
-  - type: static
+  - type: web
     name: anisense
+    runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
