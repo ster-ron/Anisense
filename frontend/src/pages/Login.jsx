@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 export default function Login() {
   const { login, startDemo } = useAuth();
   const nav = useNavigate();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
@@ -13,10 +13,10 @@ export default function Login() {
     e.preventDefault();
     setError("");
     try {
-      await login(username, password);
+      await login(email, password);
       nav("/");
     } catch {
-      setError("That username or password didn't work.");
+      setError("That email or password didn't work.");
     }
   };
 
@@ -36,11 +36,12 @@ export default function Login() {
         {error && <p className="text-rose text-sm mb-4">{error}</p>}
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="block text-xs text-muted mb-1">Username</label>
+            <label className="block text-xs text-muted mb-1">Email</label>
             <input
+              type="email"
               className="w-full border border-line bg-transparent px-3 py-2 rounded-sm focus:outline-none focus:border-jade"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>

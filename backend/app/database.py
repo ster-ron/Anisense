@@ -25,8 +25,15 @@ def _client():
         if os.getenv("FIRESTORE_EMULATOR_HOST"):
             app = firebase_admin.initialize_app(options={"projectId": project_id})
         else:
+            service_account_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+            if service_account_json:
+                import json
+
+                credential = credentials.Certificate(json.loads(service_account_json))
+            else:
+                credential = credentials.ApplicationDefault()
             app = firebase_admin.initialize_app(
-                credentials.ApplicationDefault(),
+                credential,
                 options={"projectId": project_id},
             )
     return firestore.client(app=app)

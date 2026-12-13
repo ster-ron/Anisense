@@ -10,6 +10,10 @@ class UserCreate(BaseModel):
     password: str
 
 
+class FirebaseProfileCreate(BaseModel):
+    username: str
+
+
 class UserLogin(BaseModel):
     username: str
     password: str

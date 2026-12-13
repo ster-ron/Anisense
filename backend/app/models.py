@@ -37,6 +37,7 @@ class User:
     username: str = ""
     email: str = ""
     password_hash: str = ""
+    firebase_uid: str = ""
     role: Role = Role.user
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)

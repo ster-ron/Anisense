@@ -1,6 +1,7 @@
 import axios from "axios";
 import demoAdapter from "./demoAdapter";
 import { isDemoMode } from "./demoMode";
+import { auth } from "../firebase";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -9,13 +10,16 @@ const client = axios.create({
   timeout: 15000,
 });
 
-client.interceptors.request.use((config) => {
+client.interceptors.request.use(async (config) => {
   if (isDemoMode()) {
     config.adapter = demoAdapter;
     return config;
   }
-  const token = localStorage.getItem("anisense_token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  const currentUser = auth.currentUser;
+  if (currentUser) {
+    const token = await currentUser.getIdToken();
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 

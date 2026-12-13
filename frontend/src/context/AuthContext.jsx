@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import client from "../api/client";
 import { DEMO_MODE_KEY, DEMO_USER, isDemoMode, isForcedDemoMode } from "../api/demoMode";
+import { auth } from "../firebase";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+} from "firebase/auth";
 
 const AuthContext = createContext(null);
 
@@ -14,37 +21,50 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    const token = localStorage.getItem("anisense_token");
-    if (!token) {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
       setLoading(false);
       return;
     }
     try {
+      const token = await currentUser.getIdToken();
+      client.defaults.headers.common.Authorization = `Bearer ${token}`;
       const { data } = await client.get("/auth/me");
       setUser(data);
     } catch {
-      localStorage.removeItem("anisense_token");
+      await signOut(auth);
+      setUser(null);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadUser();
+    if (isDemoMode()) {
+      loadUser();
+      return;
+    }
+    return onAuthStateChanged(auth, loadUser);
   }, []);
 
-  const login = async (username, password) => {
-    const { data } = await client.post("/auth/login", { username, password });
-    localStorage.setItem("anisense_token", data.access_token);
+  const login = async (email, password) => {
+    await signInWithEmailAndPassword(auth, email, password);
     await loadUser();
   };
 
   const register = async (username, email, password) => {
-    await client.post("/auth/register", { username, email, password });
-    await login(username, password);
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const token = await credential.user.getIdToken();
+    await client.post(
+      "/auth/firebase-profile",
+      { username },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    await loadUser();
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await signOut(auth);
     localStorage.removeItem("anisense_token");
     localStorage.removeItem(DEMO_MODE_KEY);
     if (isForcedDemoMode()) {
