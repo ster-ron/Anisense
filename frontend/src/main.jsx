@@ -14,6 +14,7 @@ import Library from "./pages/Library";
 import Journal from "./pages/Journal";
 import ElsieChat from "./pages/ElsieChat";
 import Onboarding from "./pages/Onboarding";
+import { isForcedDemoMode } from "./api/demoMode";
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -26,8 +27,14 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route
+          path="/login"
+          element={isForcedDemoMode() ? <Navigate to="/" replace /> : <Login />}
+        />
+        <Route
+          path="/register"
+          element={isForcedDemoMode() ? <Navigate to="/" replace /> : <Register />}
+        />
         <Route
           path="/"
           element={

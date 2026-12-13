@@ -58,7 +58,7 @@ export default function Login() {
             Sign in
           </button>
         </form>
-        {import.meta.env.DEV && (
+        {(import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && (
           <div className="mt-5 border-t border-line pt-5">
             <button
               type="button"

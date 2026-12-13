@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import client from "../api/client";
-import { DEMO_MODE_KEY, DEMO_USER, isDemoMode } from "../api/demoMode";
+import { DEMO_MODE_KEY, DEMO_USER, isDemoMode, isForcedDemoMode } from "../api/demoMode";
 
 const AuthContext = createContext(null);
 
@@ -47,11 +47,16 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem("anisense_token");
     localStorage.removeItem(DEMO_MODE_KEY);
+    if (isForcedDemoMode()) {
+      setUser(DEMO_USER);
+      setLoading(false);
+      return;
+    }
     setUser(null);
   };
 
   const startDemo = () => {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV && !isForcedDemoMode()) return;
     localStorage.removeItem("anisense_token");
     localStorage.setItem(DEMO_MODE_KEY, "true");
     setUser(DEMO_USER);
