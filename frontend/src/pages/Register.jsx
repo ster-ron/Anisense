@@ -33,6 +33,9 @@ export default function Register() {
               <label className="block text-xs text-muted mb-1 capitalize">{field}</label>
               <input
                 type={field === "password" ? "password" : "text"}
+                minLength={field === "username" ? 3 : field === "password" ? 8 : undefined}
+                maxLength={field === "username" ? 30 : field === "password" ? 128 : undefined}
+                autoComplete={field === "password" ? "new-password" : field === "email" ? "email" : "username"}
                 className="w-full border border-line bg-transparent px-3 py-2 rounded-sm focus:outline-none focus:border-jade"
                 value={form[field]}
                 onChange={(e) => setForm({ ...form, [field]: e.target.value })}

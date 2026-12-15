@@ -39,6 +39,7 @@ export default function Login() {
             <label className="block text-xs text-muted mb-1">Email</label>
             <input
               type="email"
+              autoComplete="email"
               className="w-full border border-line bg-transparent px-3 py-2 rounded-sm focus:outline-none focus:border-jade"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -49,6 +50,7 @@ export default function Login() {
             <label className="block text-xs text-muted mb-1">Password</label>
             <input
               type="password"
+              autoComplete="current-password"
               className="w-full border border-line bg-transparent px-3 py-2 rounded-sm focus:outline-none focus:border-jade"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

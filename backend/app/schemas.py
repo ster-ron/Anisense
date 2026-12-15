@@ -1,17 +1,17 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
 
 
 # ---------- Auth / Users ----------
 class UserCreate(BaseModel):
-    username: str
+    username: str = Field(min_length=3, max_length=30)
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=128)
 
 
 class FirebaseProfileCreate(BaseModel):
-    username: str
+    username: str = Field(min_length=3, max_length=30)
 
 
 class UserLogin(BaseModel):

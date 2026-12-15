@@ -62,6 +62,18 @@ The API docs are at `http://localhost:8000/docs`; open `http://localhost:5173` f
 
 To run with Docker Compose, set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_FILE` in the shell before `docker compose up --build`. The service-account file remains mounted read-only and must not be added to the repository.
 
+### Allow public AniSense accounts
+
+Others can create and use their own AniSense accounts without being added to your Firebase project.
+
+1. In Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
+2. Under **Authentication → Settings → Authorized domains**, add the deployed frontend domain.
+3. Configure the frontend with the Firebase web app values for `anisense-83110`.
+4. Deploy the backend with Firebase Admin credentials and set `ALLOWED_ORIGINS` to the exact frontend origin(s).
+5. Deploy `firestore.rules` with `firebase deploy --only firestore:rules`.
+
+The default rules allow public reads for the anime catalog and deny direct browser access to user data. The FastAPI backend uses Firebase Admin credentials and remains responsible for account-owned records.
+
 ### Enabling Elsie's external knowledge
 
 By default Elsie only answers from your AniSense data (notes, progress, reflections, ratings) plus a rule-based recommender — no API key required. To let her also answer general anime-knowledge questions, add your key to `docker-compose.yml`:
