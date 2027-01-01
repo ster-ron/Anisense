@@ -74,6 +74,8 @@ Others can create and use their own AniSense accounts without being added to you
 
 The default rules allow public reads for the anime catalog and deny direct browser access to user data. The FastAPI backend uses Firebase Admin credentials and remains responsible for account-owned records.
 
+Accounts that existed before Firebase sign-in are linked by email, and only once that email is verified in Firebase. AniSense doesn't send verification emails yet.
+
 ### Enabling Elsie's external knowledge
 
 By default Elsie only answers from your AniSense data (notes, progress, reflections, ratings) plus a rule-based recommender — no API key required. To let her also answer general anime-knowledge questions, add your key to `docker-compose.yml`:

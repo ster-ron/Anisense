@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
+from ..services import require_anime
 
 router = APIRouter(prefix="/ratings", tags=["ratings"])
 
@@ -20,6 +22,7 @@ def rate_anime(
 ):
     if not (1 <= payload.rating <= 5):
         raise HTTPException(400, "Rating must be between 1 and 5")
+    require_anime(db, payload.anime_id)
     entry = db.first(
         models.Rating,
         {"user_id": user.id, "anime_id": payload.anime_id},
@@ -28,4 +31,5 @@ def rate_anime(
         entry = models.Rating(user_id=user.id, anime_id=payload.anime_id, rating=payload.rating)
     else:
         entry.rating = payload.rating
+        entry.updated_at = datetime.utcnow()
     return db.save(entry)

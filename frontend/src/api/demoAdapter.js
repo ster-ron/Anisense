@@ -54,17 +54,30 @@ const recommendations = [
   { id: 4, anime_id: 3, anime: anime[2], reason: "High-stakes fantasy with an expansive story to get lost in.", source: "demo", score: 0.84 },
 ];
 
-const journal = [{
-  anime_id: 6,
-  anime_title: anime[5].title,
-  completed_at: "2026-10-24T12:00:00",
-  rating: 5,
-  episode_note_count: 3,
-  favorite_character: reflections[0].favorite_character,
-  favorite_moment: reflections[0].favorite_moment,
-  lessons_learned: reflections[0].lessons_learned,
-  has_reflection: true,
-}];
+function buildJournal() {
+  return library
+    .filter((entry) => entry.status === "completed")
+    .sort((a, b) => new Date(b.completed_at) - new Date(a.completed_at))
+    .map((entry) => {
+      const reflection = reflections.find((item) => item.anime_id === entry.anime_id);
+      return {
+        anime_id: entry.anime_id,
+        anime_title: entry.anime.title,
+        completed_at: entry.completed_at,
+        rating: ratings.find((item) => item.anime_id === entry.anime_id)?.rating ?? null,
+        episode_note_count: notes.filter((item) => item.anime_id === entry.anime_id).length,
+        favorite_character: reflection?.favorite_character ?? null,
+        favorite_moment: reflection?.favorite_moment ?? null,
+        lessons_learned: reflection?.lessons_learned ?? null,
+        has_reflection: Boolean(reflection),
+      };
+    });
+}
+
+function setEntryStatus(entry, status) {
+  if (status === "completed" && entry.status !== "completed") entry.completed_at = new Date().toISOString();
+  entry.status = status;
+}
 
 function parseBody(data) {
   if (typeof data !== "string") return data || {};
@@ -97,7 +110,11 @@ function routeRequest(config) {
     const limit = Number(params.limit || 50);
     return results.sort((a, b) => a.title.localeCompare(b.title)).slice(offset, offset + limit);
   }
-  if (method === "get" && path.startsWith("/anime/")) return findAnime(path.split("/").pop()) || null;
+  if (method === "get" && path.startsWith("/anime/")) {
+    const match = findAnime(path.split("/").pop());
+    if (!match) throw Object.assign(new Error("Anime not found"), { response: { status: 404 } });
+    return match;
+  }
   if (method === "get" && path === "/library") {
     return library.filter((entry) => !params.status || entry.status === params.status);
   }
@@ -107,7 +124,7 @@ function routeRequest(config) {
       entry = { id: Date.now(), anime_id: Number(body.anime_id), anime: findAnime(body.anime_id), progress: 0, started_at: null, completed_at: null, updated_at: new Date().toISOString() };
       library.push(entry);
     }
-    entry.status = body.status;
+    setEntryStatus(entry, body.status);
     entry.progress = body.progress ?? entry.progress;
     entry.updated_at = new Date().toISOString();
     return entry;
@@ -116,7 +133,10 @@ function routeRequest(config) {
     const entry = library.find((item) => item.anime_id === Number(body.anime_id));
     if (entry) {
       entry.progress = Number(body.progress);
-      if (entry.anime?.episodes && entry.progress >= entry.anime.episodes) entry.status = "completed";
+      if (entry.anime?.episodes && entry.progress >= entry.anime.episodes) {
+        entry.progress = entry.anime.episodes;
+        setEntryStatus(entry, "completed");
+      }
     }
     return entry || null;
   }
@@ -149,7 +169,7 @@ function routeRequest(config) {
     Object.assign(reflection, body);
     return reflection;
   }
-  if (method === "get" && path === "/journal") return journal;
+  if (method === "get" && path === "/journal") return buildJournal();
   if (method === "post" && path === "/preferences") return body;
   if (method === "post" && path === "/elsie/chat") {
     const message = String(body.message || "").toLowerCase();
@@ -164,13 +184,13 @@ function routeRequest(config) {
   throw new Error(`Demo API route is not implemented: ${method.toUpperCase()} ${path}`);
 }
 
-export default function demoAdapter(config) {
-  return Promise.resolve({
-    data: routeRequest(config),
+export default async function demoAdapter(config) {
+  return {
+    data: structuredClone(routeRequest(config)), // fresh objects, so React sees changes
     status: 200,
     statusText: "OK",
     headers: {},
     config,
     request: null,
-  });
+  };
 }

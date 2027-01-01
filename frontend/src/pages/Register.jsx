@@ -25,6 +25,10 @@ export default function Register() {
       await register(form.username, form.email, form.password);
       nav("/onboarding");
     } catch (err) {
+      if (err?.code === "auth/email-already-in-use") {
+        setError("That email already has an account. Sign in instead.");
+        return;
+      }
       // FastAPI sends a list, not a string, when validation fails.
       const detail = err?.response?.data?.detail;
       setError(typeof detail === "string" ? detail : "Couldn't create that account.");

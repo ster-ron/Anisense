@@ -16,10 +16,12 @@ export default function Library() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let current = true;
     setLoading(true);
     client.get("/library", { params: { status: tab } })
-      .then((res) => setEntries(res.data))
-      .finally(() => setLoading(false));
+      .then((res) => { if (current) setEntries(res.data); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [tab]);
 
   return (
@@ -29,7 +31,7 @@ export default function Library() {
           <p className="hero-kicker mb-2">YOUR COLLECTION</p>
           <h1 className="page-heading text-[#eee6d7]">Library</h1>
         </div>
-        <p className="mt-3 text-sm text-muted sm:mt-0">{entries.length} titles in this shelf</p>
+        <p className="mt-3 text-sm text-muted sm:mt-0">{entries.length} {entries.length === 1 ? "title" : "titles"} in this shelf</p>
       </header>
       <div className="mb-7 flex max-w-full gap-2 overflow-x-auto pb-2">
         {TABS.map((t) => (

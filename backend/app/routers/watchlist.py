@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
+from ..services import require_anime
 
 router = APIRouter(prefix="/watchlist", tags=["watchlist"])
 
@@ -18,6 +19,7 @@ def add_to_watchlist(
     db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
+    anime = require_anime(db, payload.anime_id)
     existing = db.first(
         models.Watchlist,
         {"user_id": user.id, "anime_id": payload.anime_id},
@@ -25,7 +27,9 @@ def add_to_watchlist(
     if existing:
         return existing
     entry = models.Watchlist(user_id=user.id, anime_id=payload.anime_id)
-    return db.save(entry)
+    db.save(entry)
+    entry.anime = anime
+    return entry
 
 
 @router.delete("/{anime_id}")

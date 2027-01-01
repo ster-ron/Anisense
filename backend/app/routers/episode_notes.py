@@ -1,8 +1,9 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
+from ..services import require_anime
 
 router = APIRouter(prefix="/episode-notes", tags=["episode-notes"])
 
@@ -25,6 +26,7 @@ def create_note(
     db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
+    require_anime(db, payload.anime_id)
     note = models.EpisodeNote(
         user_id=user.id,
         anime_id=payload.anime_id,

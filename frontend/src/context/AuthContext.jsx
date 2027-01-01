@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import client from "../api/client";
 import { DEMO_MODE_KEY, DEMO_USER, isDemoMode, isForcedDemoMode } from "../api/demoMode";
 
@@ -15,6 +15,7 @@ async function getFirebaseAuth() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => isDemoMode() ? DEMO_USER : null);
   const [loading, setLoading] = useState(() => !isDemoMode());
+  const signingIn = useRef(false);
 
   const loadUser = async () => {
     if (isDemoMode()) {
@@ -22,20 +23,18 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    const { auth, firebaseAuth } = await getFirebaseAuth();
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      setLoading(false);
-      return;
-    }
     try {
-      const token = await currentUser.getIdToken();
-      client.defaults.headers.common.Authorization = `Bearer ${token}`;
-      const { data } = await client.get("/auth/me");
-      setUser(data);
-    } catch {
-      await firebaseAuth.signOut(auth);
-      setUser(null);
+      const { auth, firebaseAuth } = await getFirebaseAuth();
+      if (!auth.currentUser) return;
+      try {
+        const { data } = await client.get("/auth/me");
+        setUser(data);
+      } catch (err) {
+        // Only a rejected account ends the session; a slow or offline API does not.
+        if (err?.response?.status === 401) await firebaseAuth.signOut(auth);
+        setUser(null);
+        throw err;
+      }
     } finally {
       setLoading(false);
     }
@@ -46,29 +45,52 @@ export function AuthProvider({ children }) {
       loadUser();
       return undefined;
     }
+    let active = true;
     let unsubscribe = () => {};
-    getFirebaseAuth().then(({ auth, firebaseAuth }) => {
-      unsubscribe = firebaseAuth.onAuthStateChanged(auth, loadUser);
-    });
-    return () => unsubscribe();
+    getFirebaseAuth()
+      .then(({ auth, firebaseAuth }) => {
+        if (!active) return;
+        unsubscribe = firebaseAuth.onAuthStateChanged(auth, () => {
+          // login() and register() load the user themselves.
+          if (!signingIn.current) loadUser().catch(() => {});
+        });
+      })
+      .catch(() => setLoading(false));
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   const login = async (email, password) => {
     const { auth, firebaseAuth } = await getFirebaseAuth();
-    await firebaseAuth.signInWithEmailAndPassword(auth, email, password);
-    await loadUser();
+    signingIn.current = true;
+    try {
+      await firebaseAuth.signInWithEmailAndPassword(auth, email, password);
+      await loadUser();
+    } finally {
+      signingIn.current = false;
+    }
   };
 
   const register = async (username, email, password) => {
     const { auth, firebaseAuth } = await getFirebaseAuth();
-    const credential = await firebaseAuth.createUserWithEmailAndPassword(auth, email, password);
-    const token = await credential.user.getIdToken();
-    await client.post(
-      "/auth/firebase-profile",
-      { username },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    await loadUser();
+    signingIn.current = true;
+    try {
+      const credential = await firebaseAuth.createUserWithEmailAndPassword(auth, email, password);
+      try {
+        await client.post("/auth/firebase-profile", { username });
+      } catch (err) {
+        // Without a profile the account is unusable, so free the email for another try.
+        // A 403 means an older account owns it, which the user can link once verified.
+        if (err?.response?.status !== 403) await credential.user.delete().catch(() => {});
+        await firebaseAuth.signOut(auth).catch(() => {});
+        throw err;
+      }
+      await loadUser();
+    } finally {
+      signingIn.current = false;
+    }
   };
 
   const logout = async () => {

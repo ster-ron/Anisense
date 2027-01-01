@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
 @router.get("", response_model=List[schemas.RecommendationOut])
 def get_recommendations(
-    limit: int = 10,
+    limit: int = Query(10, ge=1, le=50),
     db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):

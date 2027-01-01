@@ -34,6 +34,13 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
+def find_user_by_email(db: FirestoreStore, email: str) -> Optional[models.User]:
+    return next(
+        (user for user in db.list(models.User) if user.email.lower() == email.lower()),
+        None,
+    )
+
+
 def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: FirestoreStore = Depends(get_db),
@@ -52,10 +59,10 @@ def get_current_user(
     except Exception:
         raise credentials_exception
 
-    users = db.list(models.User)
-    user = next((item for item in users if item.firebase_uid == firebase_uid), None)
-    if user is None and email:
-        user = next((item for item in users if item.email.lower() == email.lower()), None)
+    user = db.first(models.User, {"firebase_uid": firebase_uid})
+    # Only a verified address proves this person owns the older account.
+    if user is None and email and decoded.get("email_verified"):
+        user = find_user_by_email(db, email)
         if user is not None:
             user.firebase_uid = firebase_uid
             db.save(user)

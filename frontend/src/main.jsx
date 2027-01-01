@@ -51,6 +51,7 @@ function App() {
           <Route path="elsie" element={<ElsieChat />} />
           <Route path="onboarding" element={<Onboarding />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

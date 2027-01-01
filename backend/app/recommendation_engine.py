@@ -22,6 +22,11 @@ def _genre_text(anime: models.Anime) -> str:
     return " ".join(g.name.lower().replace(" ", "_") for g in anime.genres) + " " + (anime.description or "")
 
 
+def _genres(record) -> List[models.Genre]:
+    """Genres of a record's anime, or none if that anime no longer exists."""
+    return record.anime.genres if record.anime else []
+
+
 def _user_genre_weights(db, user_id: int) -> Counter:
     """Build a preference weight per genre from ratings, favorites, completed anime,
     watchlist, and explicit onboarding preferences — the signals listed in the doc."""
@@ -29,12 +34,12 @@ def _user_genre_weights(db, user_id: int) -> Counter:
 
     ratings = db.list(models.Rating, filters={"user_id": user_id})
     for r in ratings:
-        for g in r.anime.genres:
+        for g in _genres(r):
             weights[g.name] += (r.rating - 2.5)  # center around neutral
 
     favorites = db.list(models.Favorite, filters={"user_id": user_id})
     for f in favorites:
-        for g in f.anime.genres:
+        for g in _genres(f):
             weights[g.name] += 2.0
 
     completed = db.list(
@@ -42,7 +47,7 @@ def _user_genre_weights(db, user_id: int) -> Counter:
         filters={"user_id": user_id, "status": models.LibraryStatus.completed},
     )
     for c in completed:
-        for g in c.anime.genres:
+        for g in _genres(c):
             weights[g.name] += 0.5
 
     prefs = db.list(
@@ -83,7 +88,7 @@ def recommend_for_user(db, user: models.User, limit: int = 10) -> List[Dict[str,
             })
         return results
 
-    top_genres = [g for g, _ in weights.most_common(5)]
+    top_genres = [g for g, weight in weights.most_common(5) if weight > 0]
 
     scored = []
     content_scores = {}

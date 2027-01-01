@@ -21,11 +21,18 @@ from typing import Tuple
 
 from . import models
 
-SPOILER_KEYWORDS = ["ending", "finale", "dies", "death", "who wins", "last episode", "spoiler"]
+SPOILER_KEYWORDS = ["ending", "finale", "dies", "death", "who wins", "last episode", "spoiler", "spoilers"]
 
 
-def _detect_intent(message: str) -> str:
+def _mentions_spoiler(message: str) -> bool:
+    return any(re.search(rf"\b{re.escape(word)}\b", message) for word in SPOILER_KEYWORDS)
+
+
+def _detect_intent(message: str, anime: models.Anime | None = None) -> str:
     m = message.lower()
+    if anime:
+        # A title is not a question: "Death Note" must not count as "death".
+        m = m.replace(anime.title.lower(), " ")
     if any(w in m for w in ["recommend", "what should i watch", "suggest"]):
         return "recommend"
     if any(w in m for w in ["notes", "what i wrote", "wrote about"]):
@@ -34,20 +41,18 @@ def _detect_intent(message: str) -> str:
         return "progress"
     if any(w in m for w in ["reflection", "what did i learn", "my thoughts"]):
         return "reflection"
-    if any(w in m for w in ["add to watchlist", "watchlist"]):
+    if "watchlist" in m:
         return "watchlist"
-    if any(w in m for w in SPOILER_KEYWORDS):
+    if _mentions_spoiler(m):
         return "spoiler_sensitive_external"
     return "external_general"
 
 
 def _extract_anime_title(message: str, db) -> models.Anime | None:
-    titles = db.list(models.Anime)
     m = message.lower()
-    for anime in titles:
-        if anime.title.lower() in m:
-            return anime
-    return None
+    matches = [anime for anime in db.list(models.Anime) if anime.title.lower() in m]
+    # Prefer the longest title, so a sequel is not mistaken for the original.
+    return max(matches, key=lambda anime: len(anime.title), default=None)
 
 
 def fetch_external_knowledge(topic: str) -> Tuple[str, str]:
@@ -88,10 +93,10 @@ def fetch_external_knowledge(topic: str) -> Tuple[str, str]:
         return "I couldn't access external information right now, but I can still use your AniSense records.", "FACT"
 
 
-def handle_message(db, user: models.User, message: str) -> Tuple[str, str]:
+def handle_message(db, user: models.User, message: str, spoilers_ok: bool = False) -> Tuple[str, str]:
     """Returns (reply_text, source_type)."""
-    intent = _detect_intent(message)
     anime = _extract_anime_title(message, db)
+    intent = _detect_intent(message, anime)
 
     if intent == "recommend":
         from .recommendation_engine import recommend_for_user
@@ -113,7 +118,7 @@ def handle_message(db, user: models.User, message: str) -> Tuple[str, str]:
         )
         if not notes:
             return (f"You haven't written any episode notes for {anime.title} yet.", "USER_RECORD")
-        lines = [f"- Ep {n.episode_number} ({n.note_type}): {n.content}" for n in notes]
+        lines = [f"- Ep {n.episode_number} ({n.note_type.value}): {n.content}" for n in notes]
         return (f"Here's everything you wrote about {anime.title}:\n" + "\n".join(lines), "USER_RECORD")
 
     if intent == "progress":
@@ -140,7 +145,17 @@ def handle_message(db, user: models.User, message: str) -> Tuple[str, str]:
         return (f"From your reflection on {anime.title}: {r.lessons_learned or r.personal_thoughts or '(no text yet)'}",
                 "USER_RECORD")
 
-    if intent == "spoiler_sensitive_external":
+    if intent == "watchlist":
+        titles = [
+            item.anime.title
+            for item in db.list(models.Watchlist, filters={"user_id": user.id})
+            if item.anime
+        ]
+        if not titles:
+            return ("Your watchlist is empty.", "USER_RECORD")
+        return ("On your watchlist:\n" + "\n".join(f"- {title}" for title in titles), "USER_RECORD")
+
+    if intent == "spoiler_sensitive_external" and not spoilers_ok:
         return (
             "This answer contains major spoilers. Would you like me to continue? "
             "(Reply with your question again and I'll answer — spoiler-level preferences are a planned feature.)",

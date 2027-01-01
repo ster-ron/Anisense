@@ -30,8 +30,10 @@ def create_firebase_profile(
     if existing:
         return existing
 
-    existing_email = db.first(models.User, {"email": email})
+    existing_email = auth.find_user_by_email(db, email)
     if existing_email:
+        if not decoded.get("email_verified"):
+            raise HTTPException(403, "An AniSense account already uses this email. Verify the email to link it.")
         existing_email.firebase_uid = firebase_uid
         return db.save(existing_email)
 
@@ -64,7 +66,8 @@ def register(payload: schemas.UserCreate, db: FirestoreStore = Depends(get_db)):
 @router.post("/login", response_model=schemas.Token)
 def login(payload: schemas.UserLogin, db: FirestoreStore = Depends(get_db)):
     user = db.first(models.User, {"username": payload.username})
-    if not user or not auth.verify_password(payload.password, user.password_hash):
+    # Accounts created through Firebase have no password hash.
+    if not user or not user.password_hash or not auth.verify_password(payload.password, user.password_hash):
         raise HTTPException(401, "Invalid username or password")
     token = auth.create_access_token({"sub": str(user.id)})
     return {"access_token": token, "token_type": "bearer"}
