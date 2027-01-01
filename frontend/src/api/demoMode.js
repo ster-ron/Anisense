@@ -9,7 +9,7 @@ export const DEMO_USER = {
 
 export function isDemoMode() {
   return import.meta.env.VITE_DEMO_MODE === "true"
-    || (import.meta.env.DEV && localStorage.getItem(DEMO_MODE_KEY) === "true");
+    || localStorage.getItem(DEMO_MODE_KEY) === "true";
 }
 
 export function isForcedDemoMode() {

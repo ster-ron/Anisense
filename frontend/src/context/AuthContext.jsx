@@ -62,7 +62,15 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Signing in for real ends a demo, or the demo data would replace the account's.
+  const leaveDemo = () => {
+    if (!isDemoMode()) return;
+    localStorage.removeItem(DEMO_MODE_KEY);
+    setUser(null);
+  };
+
   const login = async (email, password) => {
+    leaveDemo();
     const { auth, firebaseAuth } = await getFirebaseAuth();
     signingIn.current = true;
     try {
@@ -74,6 +82,7 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (username, email, password) => {
+    leaveDemo();
     const { auth, firebaseAuth } = await getFirebaseAuth();
     signingIn.current = true;
     try {
