@@ -15,7 +15,7 @@ A personalized anime discovery, tracking, journaling, and AI-companion platform,
 - **Journal** — auto-built timeline of completed anime + your notes/reflections/ratings on them
 - **Onboarding preferences** — solves cold start before any ratings exist
 - **Recommendation engine v1/v2** — rule-based genre weighting from ratings/favorites/completions, upgraded with TF-IDF + cosine similarity over genres/descriptions when scikit-learn is available. Built as a swappable module (`recommendation_engine.py`) so collaborative filtering or embeddings can replace it later without touching the API.
-- **Elsie, the AI assistant** — intent router (recommend / notes / progress / reflection / spoiler-sensitive / general) that answers from your own records (`USER_RECORD`) vs. external knowledge (`FACT` / `EXTERNAL_INTERPRETATION`) vs. its own reasoning (`ELSIE_SYNTHESIS`), and labels every reply with its source so external info is never presented as your own history. External knowledge is a pluggable hook — wire in `ANTHROPIC_API_KEY` to enable it; otherwise Elsie says so honestly instead of making things up.
+- **Elsie, the assistant** — rule-based, no AI or API key needed. She recognizes anime titles (including typos), follows up on "it", and answers from your library, notes, reflections, ratings and the catalog. She can recommend by genre, mood, length or similarity. Every reply is labelled with its source. An optional external-knowledge hook answers other questions only if `ANTHROPIC_API_KEY` is set.
 
 ## Not yet implemented (left for the next phase, per the doc's roadmap)
 
@@ -97,6 +97,8 @@ anisense/
       schemas.py              Pydantic request/response schemas
       auth.py                  JWT + password hashing
       elsie.py                  Elsie's intent routing & source-tagged responses
+      elsie_intents.py          How Elsie reads a message
+      elsie_replies.py          Elsie's answers from records and catalog
       recommendation_engine.py   Swappable recommendation logic
       routers/                    One router per resource
     seed.py                 Firestore demo data

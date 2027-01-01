@@ -8,6 +8,13 @@ const SOURCE_LABEL = {
   ELSIE_SYNTHESIS: { text: "Elsie's synthesis", color: "text-muted" },
 };
 
+const STARTERS = [
+  "What am I watching?",
+  "Recommend something short",
+  "What is my favorite genre?",
+  "What can you do?",
+];
+
 export default function ElsieChat() {
   const [messages, setMessages] = useState([
     { role: "elsie", content: "Hi, I'm Elsie. Ask me about your watch history, notes, or for a recommendation.", source_type: "ELSIE_SYNTHESIS" },
@@ -21,10 +28,9 @@ export default function ElsieChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const send = async (e) => {
-    e.preventDefault();
-    if (!input.trim() || sending) return;
-    const userMsg = { role: "user", content: input };
+  const send = async (text) => {
+    if (!text.trim() || sending) return;
+    const userMsg = { role: "user", content: text };
     setMessages((m) => [...m, userMsg]);
     setInput("");
     setSending(true);
@@ -67,11 +73,26 @@ export default function ElsieChat() {
             )}
           </div>
         ))}
+        {messages.length === 1 && (
+          <div className="flex flex-wrap gap-2">
+            {STARTERS.map((text) => (
+              <button
+                key={text}
+                type="button"
+                onClick={() => send(text)}
+                className="rounded-full border border-[#b95b43]/60 px-3.5 py-2 text-xs text-paper transition hover:bg-[#b95b43]/20"
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="flex gap-2">
+      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">
         <input
+          aria-label="Message Elsie"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about your notes, progress, or for a recommendation…"
