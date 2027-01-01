@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import Dashboard from "./pages/Dashboard";
 import Discover from "./pages/Discover";
 import AnimeDetail from "./pages/AnimeDetail";
@@ -34,6 +35,10 @@ function App() {
         <Route
           path="/register"
           element={isForcedDemoMode() ? <Navigate to="/" replace /> : <Register />}
+        />
+        <Route
+          path="/forgot-password"
+          element={isForcedDemoMode() ? <Navigate to="/" replace /> : <ForgotPassword />}
         />
         <Route
           path="/"

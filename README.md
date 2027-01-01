@@ -76,6 +76,8 @@ The default rules allow public reads for the anime catalog and deny direct brows
 
 Accounts that existed before Firebase sign-in are linked by email, and only once that email is verified in Firebase. AniSense doesn't send verification emails yet.
 
+**Forgot password** uses Firebase's own reset email and page. Edit the sender name and wording in Firebase Console under **Authentication → Templates → Password reset**.
+
 ### Enabling Elsie's external knowledge
 
 By default Elsie only answers from your AniSense data (notes, progress, reflections, ratings) plus a rule-based recommender — no API key required. To let her also answer general anime-knowledge questions, add your key to `docker-compose.yml`:
