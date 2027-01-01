@@ -159,18 +159,14 @@ class FirestoreStore:
         if order_by:
             def sort_key(entity):
                 value = getattr(entity, order_by)
-                if value is None:
-                    return (1, "")
                 if isinstance(value, datetime):
-                    return (0, value.timestamp())
-                if isinstance(value, Enum):
-                    value = value.value
-                return (0, value)
+                    return value.timestamp()
+                return value.value if isinstance(value, Enum) else value
 
-            entities.sort(
-                key=sort_key,
-                reverse=descending,
-            )
+            # Entities without a value go last in either direction.
+            missing = [item for item in entities if getattr(item, order_by) is None]
+            present = [item for item in entities if getattr(item, order_by) is not None]
+            entities = sorted(present, key=sort_key, reverse=descending) + missing
         return entities[offset:offset + limit if limit is not None else None]
 
     def first(self, model: Type[T], filters: Optional[dict] = None) -> Optional[T]:
@@ -237,7 +233,7 @@ class FirestoreStore:
             entity.messages = self.list(
                 models.ConversationMessage,
                 filters={"conversation_id": entity.id},
-                order_by="created_at",
+                order_by="id",  # a question and its reply share a timestamp
             )
         return entity
 

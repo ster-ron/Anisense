@@ -7,6 +7,7 @@ const STATUSES = ["plan_to_watch", "watching", "completed", "on_hold", "dropped"
 export default function AnimeDetail() {
   const { id } = useParams();
   const [anime, setAnime] = useState(null);
+  const [loadError, setLoadError] = useState("");
   const [libraryEntry, setLibraryEntry] = useState(null);
   const [rating, setRating] = useState(0);
   const [notes, setNotes] = useState([]);
@@ -16,7 +17,11 @@ export default function AnimeDetail() {
   const [reflectionDraft, setReflectionDraft] = useState({ personal_thoughts: "", lessons_learned: "", favorite_character: "", favorite_moment: "" });
 
   const refresh = () => {
-    client.get(`/anime/${id}`).then((res) => setAnime(res.data));
+    client.get(`/anime/${id}`)
+      .then((res) => setAnime(res.data))
+      .catch((err) => setLoadError(
+        err?.response?.status === 404 ? "We couldn't find that anime." : "Couldn't load this anime. Try again.",
+      ));
     client.get("/library").then((res) => {
       const entry = res.data.find((e) => e.anime_id === Number(id));
       setLibraryEntry(entry || null);
@@ -63,6 +68,7 @@ export default function AnimeDetail() {
     refresh();
   };
 
+  if (!anime && loadError) return <p role="alert" className="text-muted">{loadError}</p>;
   if (!anime) return <p className="text-muted">Loading…</p>;
 
   return (

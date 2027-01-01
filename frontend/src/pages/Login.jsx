@@ -31,7 +31,12 @@ export default function Login() {
       await login(email, password);
       nav("/");
     } catch (err) {
-      setError(ERROR_MESSAGES[err?.code] || "Sign-in isn't available right now. Try again later.");
+      const noProfile = err?.response?.status === 401;
+      setError(
+        ERROR_MESSAGES[err?.code]
+          || (noProfile && "This sign-in isn't linked to an AniSense profile.")
+          || "Sign-in isn't available right now. Try again later.",
+      );
     } finally {
       setSubmitting(false);
     }

@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
+from ..services import require_anime
 
 router = APIRouter(prefix="/reflections", tags=["reflections"])
 
@@ -18,6 +20,7 @@ def create_or_update_reflection(
     db: FirestoreStore = Depends(get_db),
     user: models.User = Depends(auth.get_current_user),
 ):
+    require_anime(db, payload.anime_id)
     entry = db.first(
         models.AnimeReflection,
         {"user_id": user.id, "anime_id": payload.anime_id},
@@ -31,5 +34,6 @@ def create_or_update_reflection(
     entry.favorite_character = payload.favorite_character
     entry.favorite_moment = payload.favorite_moment
     entry.visibility = payload.visibility
+    entry.updated_at = datetime.utcnow()
 
     return db.save(entry)

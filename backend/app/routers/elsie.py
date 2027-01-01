@@ -1,5 +1,5 @@
 from datetime import datetime
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
@@ -25,7 +25,11 @@ def chat(
         conv = models.Conversation(user_id=user.id, title=payload.message[:60])
         db.save(conv)
 
-    reply, source_type = handle_message(db, user, payload.message)
+    # Asking the same question again confirms that spoilers are fine.
+    previous = next((m.content for m in reversed(conv.messages) if m.role == "user"), None)
+    reply, source_type = handle_message(
+        db, user, payload.message, spoilers_ok=previous == payload.message,
+    )
 
     now = datetime.utcnow()
     conv.updated_at = now
@@ -56,7 +60,7 @@ def get_conversation(
 ):
     conv = db.get_by_id(models.Conversation, conversation_id)
     if not conv or conv.user_id != user.id:
-        return {"error": "Conversation not found"}
+        raise HTTPException(404, "Conversation not found")
     return {
         "id": conv.id,
         "title": conv.title,

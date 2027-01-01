@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from .. import models, schemas, auth
 from ..database import FirestoreStore, get_db
+from ..services import require_anime, update_entry
 
 router = APIRouter(prefix="/progress", tags=["progress"])
 
@@ -18,10 +19,7 @@ def update_progress(
     )
     if not entry:
         raise HTTPException(404, "This anime isn't in your library yet")
-    entry.progress = payload.progress
-    anime = entry.anime or db.get_by_id(models.Anime, entry.anime_id)
-    if anime.episodes and payload.progress >= anime.episodes:
-        entry.status = models.LibraryStatus.completed
-    db.save(entry)
-    entry.anime = anime
-    return entry
+    anime = require_anime(db, entry.anime_id)
+    finished = anime.episodes and payload.progress >= anime.episodes
+    status = models.LibraryStatus.completed if finished else entry.status
+    return update_entry(db, entry, anime, status, payload.progress)

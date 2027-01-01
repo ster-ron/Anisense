@@ -13,8 +13,8 @@ def list_anime(
     genre: Optional[str] = None,
     year: Optional[int] = None,
     status: Optional[str] = None,
-    limit: int = Query(50, le=200),
-    offset: int = 0,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
     db: FirestoreStore = Depends(get_db),
 ):
     anime_items = db.list(models.Anime)

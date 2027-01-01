@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import Optional, List
 from pydantic import BaseModel, EmailStr, ConfigDict, Field
 
+from .models import LibraryStatus, NoteType, Visibility
+
 
 # ---------- Auth / Users ----------
 class UserCreate(BaseModel):
@@ -67,8 +69,8 @@ class AnimeOut(BaseModel):
 # ---------- Library ----------
 class LibraryUpsert(BaseModel):
     anime_id: int
-    status: str
-    progress: Optional[int] = 0
+    status: LibraryStatus
+    progress: Optional[int] = Field(default=None, ge=0)
 
 
 class LibraryOut(BaseModel):
@@ -124,7 +126,7 @@ class WatchlistOut(BaseModel):
 # ---------- Progress ----------
 class ProgressUpdate(BaseModel):
     anime_id: int
-    progress: int
+    progress: int = Field(ge=0)
 
 
 # ---------- Preferences (onboarding) ----------
@@ -137,8 +139,8 @@ class PreferenceIn(BaseModel):
 # ---------- Episode Notes ----------
 class EpisodeNoteIn(BaseModel):
     anime_id: int
-    episode_number: int
-    note_type: str = "general"
+    episode_number: int = Field(ge=0)
+    note_type: NoteType = NoteType.general
     content: str
 
 
@@ -160,7 +162,7 @@ class ReflectionIn(BaseModel):
     personal_thoughts: Optional[str] = None
     favorite_character: Optional[str] = None
     favorite_moment: Optional[str] = None
-    visibility: str = "private"
+    visibility: Visibility = Visibility.private
 
 
 class ReflectionOut(BaseModel):
