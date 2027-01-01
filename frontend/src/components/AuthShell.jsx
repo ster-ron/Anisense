@@ -1,4 +1,4 @@
-// Shared frame for the signed-out pages (login, register).
+// Shared frame for the signed-out pages (login, register, forgot password).
 export default function AuthShell({ kicker, title, subtitle, error, children, footer }) {
   return (
     <div className="auth-shell">

@@ -67,6 +67,9 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <p className="text-right text-sm">
+          <Link to="/forgot-password" state={{ email }} className="auth-link">Forgot password?</Link>
+        </p>
         <button disabled={submitting} className="hero-primary w-full">
           {submitting ? "Signing in…" : "Sign in"}
         </button>

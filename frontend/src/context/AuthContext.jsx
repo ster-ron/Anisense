@@ -102,6 +102,16 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const resetPassword = async (email) => {
+    const { auth, firebaseAuth } = await getFirebaseAuth();
+    try {
+      await firebaseAuth.sendPasswordResetEmail(auth, email);
+    } catch (err) {
+      // Stay silent about unknown emails, so this can't reveal who has an account.
+      if (err?.code !== "auth/user-not-found") throw err;
+    }
+  };
+
   const logout = async () => {
     if (!isDemoMode()) {
       const { auth, firebaseAuth } = await getFirebaseAuth();
@@ -125,7 +135,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, startDemo }}>
+    <AuthContext.Provider value={{ user, loading, login, register, resetPassword, logout, startDemo }}>
       {children}
     </AuthContext.Provider>
   );
