@@ -71,7 +71,7 @@ export default function AnimeDetail() {
         <div>
           <p className="hero-kicker mb-3">ANIME FILE · {anime.release_year}</p>
           <h1 className="detail-title">{anime.title}</h1>
-          <p className="mt-3 text-sm uppercase tracking-[0.12em] text-white/40">
+          <p className="mt-3 text-sm uppercase tracking-[0.12em] text-muted">
             {anime.studio} · {anime.episodes ? `${anime.episodes} episodes` : "episode count unknown"}
           </p>
         </div>
@@ -81,7 +81,7 @@ export default function AnimeDetail() {
           <span key={g.id} className="detail-tag">{g.name}</span>
         ))}
       </div>
-      <p className="mb-8 max-w-2xl text-base leading-7 text-white/58">{anime.description}</p>
+      <p className="mb-8 max-w-2xl text-base leading-7 text-white/70">{anime.description}</p>
 
       <div className="detail-actions mb-8 flex flex-wrap gap-2">
         {STATUSES.map((s) => (

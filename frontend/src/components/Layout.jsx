@@ -36,7 +36,7 @@ export default function Layout() {
               </div>
               <div>
                 <h1 className="font-display text-xl leading-none text-[#eee6d7]">AniSense</h1>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-white/35">Your stories, remembered</p>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">Your stories, remembered</p>
               </div>
             </div>
           </Link>
@@ -55,7 +55,7 @@ export default function Layout() {
                 `group flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl px-2 py-2.5 text-xs font-medium transition md:flex-none md:justify-start md:px-3.5 md:py-3 md:text-sm ${
                   isActive
                     ? "bg-[#b95b43] text-white shadow-[0_8px_20px_rgba(185,91,67,0.16)]"
-                    : "text-white/45 hover:bg-white/[0.06] hover:text-white"
+                    : "text-muted hover:bg-white/[0.06] hover:text-white"
                 }`
               }
             >
@@ -73,10 +73,10 @@ export default function Layout() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-[#eee6d7]">{user?.username}</p>
-              <p className="text-[11px] text-white/35">Anime journal</p>
+              <p className="text-[11px] text-muted">Anime journal</p>
             </div>
           </div>
-          <button onClick={logout} className="px-2 text-xs text-white/35 transition hover:text-[#d08a69]">
+          <button onClick={logout} className="px-2 text-xs text-muted transition hover:text-[#d08a69]">
             Sign out
           </button>
         </div>
@@ -84,9 +84,9 @@ export default function Layout() {
       <main className="min-w-0 px-4 py-7 sm:px-6 md:px-10 md:py-10 xl:px-14">
         <div className="mx-auto max-w-[1180px]">
           {demoMode && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lantern/30 bg-lantern/10 px-4 py-3 text-xs text-ink">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lantern/30 bg-lantern/10 px-4 py-3 text-xs text-paper">
               <span><strong>Demo mode</strong> · Sample data only; changes are not saved.</span>
-              <button onClick={logout} className="font-semibold text-jade underline underline-offset-2">Exit demo</button>
+              <button onClick={logout} className="font-semibold text-lantern underline underline-offset-2">Exit demo</button>
             </div>
           )}
           <Outlet />

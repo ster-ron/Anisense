@@ -23,7 +23,7 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-ink flex items-center justify-center p-5">
+    <div className="cinematic-page flex items-center justify-center">
       <div className="surface max-w-lg w-full rounded-[28px] p-7 sm:p-9">
         <p className="eyebrow mb-3">Set your compass</p>
         <h1 className="font-display text-3xl mb-2">A few things you like</h1>
@@ -38,7 +38,7 @@ export default function Onboarding() {
               key={g}
               onClick={() => toggleGenre(g)}
               className={`px-3 py-1.5 rounded-full text-sm border ${
-                genres.includes(g) ? "bg-jade text-paper border-jade" : "border-line text-ink/80"
+                genres.includes(g) ? "bg-jade text-paper border-jade" : "border-line text-paper/80"
               }`}
             >
               {g}

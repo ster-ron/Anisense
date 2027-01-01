@@ -54,7 +54,7 @@ export default function Dashboard() {
       <section className="mb-10">
         <div className="mb-5 flex items-end justify-between">
           <div>
-            <p className="hero-kicker !text-[#bd4f43]">IN PROGRESS</p>
+            <p className="hero-kicker">IN PROGRESS</p>
             <h2 className="section-title">Continue watching</h2>
           </div>
           <Link to="/library" className="section-link">VIEW LIBRARY</Link>
@@ -78,7 +78,7 @@ export default function Dashboard() {
                   <p className="story-title">{w.anime.title}</p>
                 </div>
                 <div>
-                  <div className="mb-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-white/45">
+                  <div className="mb-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-muted">
                     <span>Progress</span><span>Continue</span>
                   </div>
                   <div className="h-1 bg-white/10">
@@ -94,7 +94,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-5 flex items-end justify-between">
           <div>
-            <p className="hero-kicker !text-[#bd4f43]">RECOMMENDATION SIGNAL</p>
+            <p className="hero-kicker">RECOMMENDATION SIGNAL</p>
             <h2 className="section-title">Picked for you</h2>
           </div>
           <Link to="/discover" className="section-link">SEE ALL</Link>
@@ -105,10 +105,10 @@ export default function Dashboard() {
           <div className="grid gap-3 sm:grid-cols-2">
             {recs.map((r) => (
               <Link to={`/anime/${r.anime.id}`} key={r.id} className="recommendation-card">
-                <span className="text-[#b95b43]">↗</span>
+                <span className="text-[#d08a69]">↗</span>
                 <div>
                   <p className="font-display text-lg">{r.anime.title}</p>
-                  <p className="mt-1 text-xs text-white/45">{r.reason}</p>
+                  <p className="mt-1 text-xs text-muted">{r.reason}</p>
                 </div>
               </Link>
             ))}

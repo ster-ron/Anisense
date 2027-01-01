@@ -29,7 +29,7 @@ export default function Library() {
           <p className="hero-kicker mb-2">YOUR COLLECTION</p>
           <h1 className="page-heading text-[#eee6d7]">Library</h1>
         </div>
-        <p className="mt-3 text-sm text-white/40 sm:mt-0">{entries.length} titles in this shelf</p>
+        <p className="mt-3 text-sm text-muted sm:mt-0">{entries.length} titles in this shelf</p>
       </header>
       <div className="mb-7 flex max-w-full gap-2 overflow-x-auto pb-2">
         {TABS.map((t) => (
@@ -37,7 +37,7 @@ export default function Library() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`whitespace-nowrap border px-4 py-2 text-xs uppercase tracking-[0.12em] transition ${
-              tab === t.key ? "border-[#b95b43] bg-[#b95b43] text-white" : "border-white/10 text-white/45 hover:border-[#b95b43]/60 hover:text-white"
+              tab === t.key ? "border-[#b95b43] bg-[#b95b43] text-white" : "border-white/10 text-muted hover:border-[#b95b43]/60 hover:text-white"
             }`}
           >
             {t.label}
@@ -57,7 +57,7 @@ export default function Library() {
           {entries.map((e) => (
             <Link key={e.id} to={`/anime/${e.anime_id}`} className="surface group flex min-h-32 flex-col justify-between rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-jade/50">
               <p className="font-display text-xl leading-snug">{e.anime.title}</p>
-              <p className="mt-5 text-xs font-medium uppercase tracking-[0.12em] text-muted group-hover:text-jade">
+              <p className="mt-5 text-xs font-medium uppercase tracking-[0.12em] text-muted group-hover:text-sage">
                 {e.status === "watching" ? `Episode ${e.progress}${e.anime.episodes ? ` / ${e.anime.episodes}` : ""}` : e.status.replace(/_/g, " ")}
               </p>
             </Link>

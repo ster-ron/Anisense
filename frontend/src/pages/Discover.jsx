@@ -28,7 +28,7 @@ export default function Discover() {
           <p className="hero-kicker mb-2">THE CATALOG</p>
           <h1 className="page-heading text-[#eee6d7]">Discover</h1>
         </div>
-        <p className="mt-3 max-w-md text-sm text-white/40 sm:mt-0">Search for a title or let curiosity lead.</p>
+        <p className="mt-3 max-w-md text-sm text-muted sm:mt-0">Search for a title or let curiosity lead.</p>
       </header>
 
       <form onSubmit={submit} className="catalog-search mb-7 flex gap-2 p-2">
@@ -36,7 +36,7 @@ export default function Discover() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by title…"
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-[#eee6d7] outline-none placeholder:text-white/30"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-[#eee6d7] outline-none placeholder:text-muted"
         />
         <button className="hero-primary min-w-0 px-5">Search</button>
       </form>
@@ -53,9 +53,9 @@ export default function Discover() {
               key={a.id}
               className="catalog-card group relative min-h-44 overflow-hidden p-5"
             >
-              <div className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-white/10 text-[#b95b43] transition group-hover:border-[#b95b43] group-hover:bg-[#b95b43] group-hover:text-white">↗</div>
+              <div className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-white/10 text-[#d08a69] transition group-hover:border-[#b95b43] group-hover:bg-[#b95b43] group-hover:text-white">↗</div>
               <p className="max-w-[80%] font-display text-xl leading-snug text-[#eee6d7]">{a.title}</p>
-              <p className="mt-2 text-xs uppercase tracking-[0.12em] text-white/35">
+              <p className="mt-2 text-xs uppercase tracking-[0.12em] text-muted">
                 {a.release_year} · {a.episodes ? `${a.episodes} eps` : "—"}
               </p>
               <div className="flex flex-wrap gap-1 mt-2">
