@@ -14,6 +14,13 @@ export default function AuthField({ id, label, type = "text", ...inputProps }) {
           name={id}
           type={isPassword && visible ? "text" : type}
           className={`input-field ${isPassword ? "pr-16" : ""}`}
+          style={{
+            color: "#000000",
+            WebkitTextFillColor: "#000000",
+            caretColor: "#000000",
+            backgroundColor: "#ffffff",
+            opacity: 1,
+          }}
           required
           {...inputProps}
         />

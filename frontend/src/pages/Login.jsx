@@ -71,21 +71,19 @@ export default function Login() {
           {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      {(import.meta.env.DEV || import.meta.env.VITE_DEMO_MODE === "true") && (
-        <div className="mt-6 border-t border-line pt-6">
-          <button
-            type="button"
-            onClick={() => {
-              startDemo();
-              nav("/");
-            }}
-            className="hero-secondary w-full"
-          >
-            Explore with demo data
-          </button>
-          <p className="mt-2.5 text-center text-xs text-muted">No account or database connection needed.</p>
-        </div>
-      )}
+      <div className="mt-6 border-t border-line pt-6">
+        <button
+          type="button"
+          onClick={() => {
+            startDemo();
+            nav("/");
+          }}
+          className="hero-secondary w-full"
+        >
+          Continue as demo
+        </button>
+        <p className="mt-2.5 text-center text-xs text-muted">No account or database connection needed.</p>
+      </div>
     </AuthShell>
   );
 }

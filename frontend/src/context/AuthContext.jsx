@@ -109,7 +109,6 @@ export function AuthProvider({ children }) {
   };
 
   const startDemo = () => {
-    if (!import.meta.env.DEV && !isForcedDemoMode()) return;
     localStorage.removeItem("anisense_token");
     localStorage.setItem(DEMO_MODE_KEY, "true");
     setUser(DEMO_USER);
