@@ -1,3 +1,7 @@
+import demoElsie from "./demoElsie.js";
+
+const chatHistory = [];
+
 const genres = {
   Action: 1,
   Adventure: 2,
@@ -172,13 +176,11 @@ function routeRequest(config) {
   if (method === "get" && path === "/journal") return buildJournal();
   if (method === "post" && path === "/preferences") return body;
   if (method === "post" && path === "/elsie/chat") {
-    const message = String(body.message || "").toLowerCase();
-    const reply = message.includes("watch") || message.includes("progress")
-      ? "You’re on episode 12 of Steins;Gate. You also have Demon Slayer waiting on your plan-to-watch shelf."
-      : message.includes("recommend")
-        ? "Try Mushishi if you’re in the mood for something thoughtful and atmospheric. It’s waiting in your picks."
-        : "I’m here to help you explore your anime journal. In this demo, I can show your progress and suggest a next watch.";
-    return { conversation_id: 1, reply, source_type: message.includes("watch") || message.includes("progress") ? "USER_RECORD" : "ELSIE_SYNTHESIS" };
+    const message = String(body.message || "");
+    if (!body.conversation_id) chatHistory.length = 0;
+    const answer = demoElsie(message, chatHistory, { anime, library, ratings, notes, reflections, recommendations });
+    chatHistory.push(message, answer.reply);
+    return { conversation_id: 1, ...answer };
   }
 
   throw new Error(`Demo API route is not implemented: ${method.toUpperCase()} ${path}`);

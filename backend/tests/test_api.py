@@ -218,7 +218,8 @@ class ElsieTests(ApiTestCase):
                 self.assertNotIn("spoilers", self.ask(message)["reply"])
 
     def test_repeating_a_spoiler_question_answers_it(self):
-        with mock.patch.object(elsie, "fetch_external_knowledge", return_value=("The answer.", "FACT")):
+        with (mock.patch.object(elsie, "fetch_external_knowledge", return_value=("The answer.", "FACT")),
+              mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"})):
             first = self.ask("What is the ending of Naruto?")
             self.assertIn("spoilers", first["reply"])
             second = self.ask("What is the ending of Naruto?", first["conversation_id"])

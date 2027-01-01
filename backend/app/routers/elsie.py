@@ -28,7 +28,11 @@ def chat(
     # Asking the same question again confirms that spoilers are fine.
     previous = next((m.content for m in reversed(conv.messages) if m.role == "user"), None)
     reply, source_type = handle_message(
-        db, user, payload.message, spoilers_ok=previous == payload.message,
+        db,
+        user,
+        payload.message,
+        spoilers_ok=previous == payload.message,
+        history=[m.content for m in conv.messages],
     )
 
     now = datetime.utcnow()
