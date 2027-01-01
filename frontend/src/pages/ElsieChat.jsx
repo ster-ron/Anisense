@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import client from "../api/client";
 
 const SOURCE_LABEL = {
-  FACT: { text: "Fact", color: "text-jade" },
+  FACT: { text: "Fact", color: "text-sage" },
   USER_RECORD: { text: "From your records", color: "text-lantern" },
   EXTERNAL_INTERPRETATION: { text: "External take", color: "text-rose" },
   ELSIE_SYNTHESIS: { text: "Elsie's synthesis", color: "text-muted" },
@@ -47,7 +47,7 @@ export default function ElsieChat() {
       <header className="mb-5">
         <p className="hero-kicker mb-2">YOUR ANIME COMPANION</p>
         <h1 className="page-heading text-[#eee6d7]">Elsie</h1>
-        <p className="mt-2 text-sm text-white/40">Ask about your history, notes, or next watch.</p>
+        <p className="mt-2 text-sm text-muted">Ask about your history, notes, or next watch.</p>
       </header>
 
       <div className="elsie-panel mb-3 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
@@ -55,7 +55,7 @@ export default function ElsieChat() {
           <div key={i} className={m.role === "user" ? "flex flex-col items-end" : "flex flex-col items-start"}>
             <div
               className={`max-w-[88%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
-                m.role === "user" ? "rounded-br-md bg-jade text-paper" : "rounded-bl-md bg-ink/[0.07]"
+                m.role === "user" ? "rounded-br-md bg-jade text-paper" : "rounded-bl-md bg-white/[0.07]"
               }`}
             >
               <p className="text-sm">{m.content}</p>

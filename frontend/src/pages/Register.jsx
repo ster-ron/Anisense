@@ -1,56 +1,59 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthField from "../components/AuthField";
+import AuthShell from "../components/AuthShell";
 import { useAuth } from "../context/AuthContext";
+
+const FIELDS = [
+  { id: "username", label: "Username", autoComplete: "username", minLength: 3, maxLength: 30 },
+  { id: "email", label: "Email", type: "email", autoComplete: "email" },
+  { id: "password", label: "Password", type: "password", autoComplete: "new-password", minLength: 8, maxLength: 128 },
+];
 
 export default function Register() {
   const { register } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    setSubmitting(true);
     try {
       await register(form.username, form.email, form.password);
       nav("/onboarding");
     } catch (err) {
-      setError(err?.response?.data?.detail || "Couldn't create that account.");
+      // FastAPI sends a list, not a string, when validation fails.
+      const detail = err?.response?.data?.detail;
+      setError(typeof detail === "string" ? detail : "Couldn't create that account.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink p-5">
-      <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-jade/20 blur-3xl"/>
-      <div className="relative w-full max-w-md rounded-[28px] border border-white/10 bg-paper p-7 shadow-[0_30px_80px_rgba(0,0,0,0.28)] sm:p-9">
-        <p className="eyebrow mb-3">New story</p>
-        <h1 className="font-display text-3xl mb-1">Join AniSense</h1>
-        <p className="text-sm text-muted mb-6">Track, reflect on, and rediscover what you watch.</p>
-        {error && <p className="text-rose text-sm mb-4">{error}</p>}
-        <form onSubmit={submit} className="space-y-4">
-          {["username", "email", "password"].map((field) => (
-            <div key={field}>
-              <label className="block text-xs text-muted mb-1 capitalize">{field}</label>
-              <input
-                type={field === "password" ? "password" : "text"}
-                minLength={field === "username" ? 3 : field === "password" ? 8 : undefined}
-                maxLength={field === "username" ? 30 : field === "password" ? 128 : undefined}
-                autoComplete={field === "password" ? "new-password" : field === "email" ? "email" : "username"}
-                className="w-full border border-line bg-transparent px-3 py-2 rounded-sm focus:outline-none focus:border-jade"
-                value={form[field]}
-                onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-                required
-              />
-            </div>
-          ))}
-          <button className="w-full bg-jade text-paper py-2 rounded-sm hover:opacity-90">
-            Create account
-          </button>
-        </form>
-        <p className="text-sm text-muted mt-5">
-          Already have one? <Link to="/login" className="text-jade underline">Sign in</Link>
-        </p>
-      </div>
-    </div>
+    <AuthShell
+      kicker="New story"
+      title="Join AniSense"
+      subtitle="Track, reflect on, and rediscover what you watch."
+      error={error}
+      footer={<>Already have an account? <Link to="/login" className="auth-link">Sign in</Link></>}
+    >
+      <form onSubmit={submit} className="space-y-5">
+        {FIELDS.map((field) => (
+          <AuthField
+            key={field.id}
+            {...field}
+            value={form[field.id]}
+            onChange={(e) => setForm({ ...form, [field.id]: e.target.value })}
+          />
+        ))}
+        <button disabled={submitting} className="hero-primary w-full">
+          {submitting ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

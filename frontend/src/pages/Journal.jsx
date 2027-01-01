@@ -17,7 +17,7 @@ export default function Journal() {
           <p className="hero-kicker mb-2">THE THINGS THAT STAYED</p>
           <h1 className="page-heading text-[#eee6d7]">Journal</h1>
         </div>
-        <p className="mt-3 text-sm text-white/40 sm:mt-0">Completed anime and what they left you with.</p>
+        <p className="mt-3 text-sm text-muted sm:mt-0">Completed anime and what they left you with.</p>
       </header>
 
       {loading ? (
@@ -42,7 +42,7 @@ export default function Journal() {
                 </p>
               )}
               {e.lessons_learned && (
-                <p className="text-sm mt-2 italic text-ink/80">"{e.lessons_learned}"</p>
+                <p className="text-sm mt-2 italic text-paper/80">"{e.lessons_learned}"</p>
               )}
               <p className="text-xs text-muted mt-2">{e.episode_note_count} episode note{e.episode_note_count === 1 ? "" : "s"}</p>
             </Link>
